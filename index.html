@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>俄罗斯期刊工作台 · Russian Journal Workbench</title>
+<style>
+
+:root{
+  --ink:#1b2430; --ink2:#3b4757; --muted:#6b7785; --line:#dfe4ea; --line2:#eceff3;
+  --bg:#f5f3ee; --card:#ffffff; --paper:#fbfaf7;
+  --accent:#1f3a5f; --accent2:#2c5a8c; --gold:#b98a2f;
+  --k1:#8e2b2b; --k1bg:#f7e8e6; --k2:#9a5a12; --k2bg:#fbefdf; --k3:#3d5a76; --k3bg:#e9eff5; --kn:#5c6672; --knbg:#eef0f2;
+  --green:#2f7d57; --greenbg:#e6f2ec; --amber:#a86a12; --amberbg:#fbf0dc; --red:#a33a2c; --redbg:#f8e7e4;
+  --wos:#5b3a8c; --scopus:#b34a12; --rsci:#1f6f55; --erih:#2b6f9e; --doaj:#8a6d1c; --ei:#4a5568;
+  --radius:10px; --shadow:0 1px 2px rgba(20,30,45,.06),0 4px 14px rgba(20,30,45,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.ru{font-family:"PT Serif",Georgia,"Times New Roman",serif}
+
+/* ---------- top ---------- */
+header.top{background:linear-gradient(180deg,#16283f,#1f3a5f);color:#f2f5f9;padding:18px 26px 16px;display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.brand h1{margin:0;font-size:21px;letter-spacing:.3px;font-weight:650}
+.brand h1 span{font-weight:400;opacity:.72;font-size:15px;margin-left:8px}
+.brand .sub{margin-top:4px;font-size:12.5px;opacity:.78}
+.hstats{display:flex;gap:9px;flex-wrap:wrap}
+.hstat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 11px;text-align:center;min-width:76px}
+.hstat b{display:block;font-size:16px;font-weight:650;line-height:1.2}
+.hstat s{display:block;text-decoration:none;font-size:11px;opacity:.78;margin-top:1px}
+
+/* ---------- tabs ---------- */
+nav.tabs{display:flex;gap:2px;padding:0 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+nav.tabs button{border:0;background:none;padding:12px 16px 10px;font-size:14px;color:var(--ink2);border-bottom:2.5px solid transparent;font-weight:500}
+nav.tabs button .cnt{font-size:11.5px;color:var(--muted);margin-left:5px}
+nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+nav.tabs button:hover{background:#f7f9fb}
+
+/* ---------- layout ---------- */
+.tab-pane{display:none}
+.tab-pane.on{display:block}
+.wrap{display:grid;grid-template-columns:292px minmax(0,1fr);gap:0;align-items:start}
+aside.side{position:sticky;top:45px;max-height:calc(100vh - 45px);overflow:auto;padding:18px 16px 40px 22px;border-right:1px solid var(--line);background:var(--paper)}
+main.content{padding:16px 26px 60px;min-width:0}
+.fgroup{border-bottom:1px solid var(--line2);padding:0 0 13px;margin-bottom:13px}
+.fgroup:last-child{border-bottom:0}
+.fgroup h4{margin:0 0 8px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:650;display:flex;justify-content:space-between;align-items:center}
+.fgroup h4 button{background:none;border:0;color:var(--accent2);font-size:11.5px;padding:0}
+input[type=search],input[type=text],select,textarea{font:inherit;border:1px solid #cfd6de;border-radius:7px;padding:7px 9px;background:#fff;color:var(--ink);width:100%;outline:none}
+input[type=search]:focus,select:focus,textarea:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(44,90,140,.12)}
+.opt{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
+.opt input{accent-color:var(--accent);margin:0}
+.opt .n{margin-left:auto;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.opt:hover{color:var(--ink)}
+.codes .chk{display:grid;grid-template-columns:16px 1fr auto;gap:6px;align-items:baseline;padding:3px 0;font-size:12.5px;cursor:pointer}
+.codes .chk input{accent-color:var(--accent);margin:0;position:relative;top:1px}
+.codes .chk b{font-weight:600;color:var(--ink);white-space:nowrap}
+.codes .chk em{font-style:normal;color:var(--muted);font-size:11px;display:block;line-height:1.25}
+.codes .chk .n{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.codes .grp{font-size:11px;color:var(--gold);letter-spacing:.5px;margin:8px 0 2px;font-weight:650}
+.side .actions{display:flex;gap:8px;margin-top:6px}
+.btn{border:1px solid #cfd6de;background:#fff;border-radius:7px;padding:7px 12px;font-size:13px;color:var(--ink2)}
+.btn:hover{border-color:#aab6c3;color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:#27486f}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:6px}
+.btn.ghost{background:none;border-color:transparent;color:var(--accent2)}
+.btn.ghost:hover{background:#eef3f8}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.toolbar .res{font-size:13.5px;color:var(--ink2)}
+.toolbar .res b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.toolbar .sp{flex:1}
+.toolbar select{width:auto;min-width:170px;padding:6px 8px;font-size:13px}
+.seg{display:inline-flex;border:1px solid #cfd6de;border-radius:7px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:6px 10px;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:#eaf0f6;border:1px solid #d3deea;color:var(--accent);border-radius:999px;padding:2px 9px;font-size:12px;display:inline-flex;gap:5px;align-items:center}
+.chip button{border:0;background:none;color:inherit;padding:0;font-size:13px;line-height:1}
+
+/* ---------- card ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px 11px;margin-bottom:9px;box-shadow:var(--shadow);position:relative;transition:border-color .12s}
+.card:hover{border-color:#c3ced9}
+.card.mark-pub{border-left:4px solid var(--green)}
+.card.mark-col{border-left:4px solid var(--gold)}
+.card.mark-target{border-left:4px solid var(--accent2)}
+.c-head{display:flex;gap:11px;align-items:flex-start}
+.rank{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:4px;min-width:30px}
+.c-title{flex:1;min-width:0}
+.c-title h3{margin:0;font-size:15.5px;line-height:1.35;font-weight:650;letter-spacing:.1px}
+.c-title h3 .ru{font-weight:600}
+.c-title .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.c-title .meta span+span:before{content:"·";margin:0 6px;color:#c2cad4}
+.diff{text-align:center;min-width:62px;border-radius:8px;padding:4px 6px 3px;border:1px solid transparent}
+.diff .num{font-size:18px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.diff .lab{font-size:11px;letter-spacing:.5px}
+.d0{background:var(--greenbg);color:var(--green);border-color:#cfe6db}
+.d1{background:#eff4e3;color:#56702a;border-color:#dde7c6}
+.d2{background:var(--amberbg);color:var(--amber);border-color:#f0dfbd}
+.d3{background:#fbe9df;color:#a4531c;border-color:#f2d3c1}
+.d4{background:var(--redbg);color:var(--red);border-color:#ecc7c1}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 2px}
+.b{font-size:11px;line-height:1;padding:3.5px 7px;border-radius:5px;border:1px solid transparent;white-space:nowrap;font-weight:600;letter-spacing:.2px}
+.b-k1{background:var(--k1bg);color:var(--k1);border-color:#e9c9c5}
+.b-k2{background:var(--k2bg);color:var(--k2);border-color:#efd6b4}
+.b-k3{background:var(--k3bg);color:var(--k3);border-color:#cddae7}
+.b-kn{background:var(--knbg);color:var(--kn);border-color:#dde1e6}
+.b-wl{background:#faf3e2;color:#8a6716;border-color:#eddfba}
+.b-wos{background:#f0eafa;color:var(--wos);border-color:#dccfef}
+.b-sc{background:#fbeee4;color:var(--scopus);border-color:#f1d5c0}
+.b-rsci{background:#e5f2ec;color:var(--rsci);border-color:#c8e2d5}
+.b-erih{background:#e8f1f8;color:var(--erih);border-color:#c9dcec}
+.b-doaj{background:#f8f2de;color:var(--doaj);border-color:#eadfbb}
+.b-ei{background:#eef0f3;color:var(--ei);border-color:#d9dde4}
+.b-auto{background:#fdf0e6;color:#a15a12;border-style:dashed;border-color:#e8b98d}
+.b-new{background:#fdecef;color:#a3283f;border-color:#f2c3cd}
+.b-rub{background:#eef1f6;color:#3a4a63;border-color:#d7dde8;font-weight:500}
+.b-pub{background:var(--greenbg);color:var(--green);border-color:#c5e0d3}
+.b-col{background:#faf1dc;color:#8a6716;border-color:#ead9b1}
+.b-target{background:#e7eff8;color:var(--accent2);border-color:#c8d9ec}
+.b-fee-free{background:#e6f2ec;color:var(--green);border-color:#c5e0d3}
+.b-fee-paid{background:#fbe9df;color:#a4531c;border-color:#f2d3c1}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:9px 0 2px;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--paper)}
+.fact{padding:6px 10px;border-right:1px solid var(--line2);min-width:0}
+.fact:last-child{border-right:0}
+.fact .k{font-size:10.5px;letter-spacing:.4px;color:var(--muted);text-transform:uppercase}
+.fact .v{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fact .v.unk{color:#a3adb8}
+.c-foot{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.c-foot .links{display:flex;gap:6px;flex-wrap:wrap}
+.c-foot .sp{flex:1}
+.status-sel{width:auto;padding:4px 6px;font-size:12px;border-radius:6px;border:1px solid #cfd6de;background:#fff;color:var(--ink2)}
+.conf{font-size:11px;color:var(--muted)}
+.unknown-line{margin-top:8px;font-size:12px;color:#8d98a5;border:1px dashed #dde3ea;border-radius:7px;padding:6px 10px;background:#fbfcfd}
+.notes{margin-top:6px;font-size:12.5px;color:var(--ink2);background:#f8f6f1;border-left:2px solid #e3d9c6;padding:5px 9px;border-radius:0 6px 6px 0}
+.empty{padding:50px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink2);font-size:15px;margin-bottom:4px}
+
+/* compact table view */
+table.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+table.tbl th{background:#f3f5f8;text-align:left;font-size:11.5px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl td{padding:7px 9px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl tr:hover td{background:#fafbfc}
+table.tbl .t{font-weight:600}
+table.tbl .s{font-size:11.5px;color:var(--muted)}
+table.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.log-tbl td{white-space:nowrap}
+.log-tbl td:nth-child(3){white-space:normal;width:38%}
+
+/* ---------- modal ---------- */
+.mask{position:fixed;inset:0;background:rgba(15,25,38,.5);backdrop-filter:blur(2px);z-index:60;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:36px 16px}
+.mask.on{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:860px;width:100%;box-shadow:0 24px 70px rgba(10,20,35,.35);overflow:hidden}
+.m-head{padding:18px 22px 14px;background:linear-gradient(180deg,#f7f9fb,#fff);border-bottom:1px solid var(--line)}
+.m-head h2{margin:0;font-size:20px;line-height:1.3}
+.m-head .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.m-close{position:absolute;right:18px;top:14px;border:0;background:#eef1f5;width:32px;height:32px;border-radius:50%;font-size:18px;color:var(--ink2);line-height:1}
+.mask{position:fixed}
+.modal{position:relative}
+.m-body{padding:16px 22px 22px;max-height:calc(100vh - 120px);overflow:auto}
+.m-body h4{margin:16px 0 7px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.m-body h4:first-child{margin-top:2px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:13.5px}
+.kv dt{color:var(--muted);font-size:12.5px;padding-top:1px}
+.kv dd{margin:0}
+.kv dd.ru{font-family:Georgia,"Times New Roman",serif}
+.idx-table{width:100%;border-collapse:collapse;font-size:13px}
+.idx-table th,.idx-table td{border:1px solid var(--line2);padding:5px 8px;text-align:left}
+.idx-table th{background:#f5f7f9;font-weight:600;color:var(--ink2);font-size:12px}
+.yes{color:var(--green);font-weight:650}
+.no{color:#a5aeb8}
+.bar-row{display:grid;grid-template-columns:132px 1fr 178px;gap:10px;align-items:center;font-size:12.5px;margin:5px 0}
+.bar{height:9px;background:#eef1f4;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8fb2d6,var(--accent2));border-radius:5px}
+.bar-row .val{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;font-size:12px;line-height:1.35}
+.bar-row.skip{color:#a8b0ba}
+.bar-row.skip .bar i{background:#d5dae0}
+.score-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.score-head .big{font-size:30px;font-weight:750;line-height:1}
+.score-head .lab{font-size:13px;color:var(--ink2)}
+.src-list{font-size:12.5px;color:var(--ink2);padding-left:18px;margin:4px 0}
+.src-list li{margin:2px 0;word-break:break-all}
+.m-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+
+/* ---------- log & doc ---------- */
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 10px;font-size:16px}
+.panel p{margin:6px 0;color:var(--ink2)}
+.panel ul{margin:6px 0;padding-left:20px;color:var(--ink2)}
+.panel li{margin:4px 0}
+.doc h2{font-size:17px;margin:26px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.doc h2:first-child{margin-top:0}
+.doc p,.doc li{color:var(--ink2);font-size:13.5px}
+.doc code{background:#f0f2f5;border-radius:4px;padding:1px 5px;font-size:12.5px}
+.coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.cov{border:1px solid var(--line2);border-radius:9px;padding:9px 11px;background:var(--paper)}
+.cov b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.cov span{font-size:12px;color:var(--muted)}
+.import-area{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:110px;resize:vertical}
+.log-tbl input[type=text]{padding:3px 6px;font-size:12.5px}
+.foot-note{font-size:12px;color:var(--muted);margin-top:8px}
+
+@media (max-width:960px){
+  .wrap{grid-template-columns:1fr}
+  aside.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .fact:nth-child(2){border-right:0}
+  .fact:nth-child(1),.fact:nth-child(2){border-bottom:1px solid var(--line2)}
+  header.top{padding:14px 16px}
+  main.content{padding:14px 14px 50px}
+}
+
+/* ---------- shared / hosted additions ---------- */
+.loadmore{text-align:center;margin:16px 0}
+.db-status{font-size:12px;color:var(--muted);margin-left:8px}
+.db-status.ok{color:var(--green)}
+.db-status.err{color:var(--red)}
+.db-status.local{color:var(--amber)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#1f3a5f;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:80vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.note-box{font-size:12px;color:var(--ink2);background:#f7f6f2;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;line-height:1.5;margin-bottom:12px}
+img{max-width:100%;height:auto}
+
+/* ---------- team publications (ГОСТ) ---------- */
+.b-team{background:#eaf2fb;color:#1f4e79;border-color:#c3d7ec}
+.b-accepted{background:#fbf0dc;color:#8a5a12;border-color:#ead6b2}
+.pub-mini{margin-top:7px;font-size:12px;color:var(--ink2);background:#f4f8fc;border:1px solid #d8e5f1;border-left:3px solid var(--accent2);border-radius:0 7px 7px 0;padding:5px 9px;line-height:1.45}
+.pub-mini b{color:#1f4e79;margin-right:7px;font-size:11.5px}
+.pub-mini span{display:block}
+.pub-mini .more{display:inline;color:var(--muted)}
+.pub-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pub-tools input[type=search]{flex:1;min-width:220px;max-width:360px}
+.pub-tools select{width:auto;min-width:150px}
+.pub-res{font-size:12.5px;color:var(--muted);margin-top:8px}
+.pub-res b{color:var(--ink)}
+.pub-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:9px;box-shadow:var(--shadow)}
+.pub-item.modal-pub{box-shadow:none;background:var(--paper);margin-bottom:8px}
+.pub-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pub-year{font-size:12px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.pub-journal{font-size:12.5px;color:var(--ink2);font-weight:600}
+.pub-pages,.pub-vol,.pub-doi{font-size:11.5px;color:var(--muted)}
+.pub-pages.nopage{color:var(--amber)}
+.pub-gost{font-size:14px;line-height:1.55;color:var(--ink);background:#fbfaf7;border:1px solid var(--line2);border-radius:7px;padding:8px 10px;overflow-wrap:anywhere}
+.pub-sub{font-size:12px;color:var(--muted);margin-top:6px}
+.pub-foot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:7px}
+.pub-src{font-size:11.5px;color:#8b95a1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
+.pub-note{font-size:12px;color:var(--muted);margin:0 0 6px}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>俄罗斯期刊工作台<span>Russian Journal Workbench</span></h1>
+    <div class="sub" id="brandsub">全学科 · ВАК 名册 2026-11-02 · Белый список / РЦНИ · РИНЦ 全量目录（eLibrary） · 团队发表（ГОСТ）</div>
+  </div>
+  <div class="hstats" id="hstats"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="vak" class="on">ВАК 期刊<span class="cnt" id="cnt-vak"></span></button>
+  <button data-tab="rinc">РИНЦ 期刊<span class="cnt" id="cnt-rinc"></span></button>
+  <button data-tab="pubs">团队发表（ГОСТ）<span class="cnt" id="cnt-pubs"></span></button>
+  <button data-tab="log">团队投稿记录<span class="cnt" id="cnt-log" data-sp-bindable="database" data-sp-database-id="db:marks"></span></button>
+  <button data-tab="doc">方法与数据说明</button>
+</nav>
+
+<!-- ======================= VAK ======================= -->
+<section class="tab-pane on" id="tab-vak">
+  <div class="wrap">
+    <aside class="side" id="side-vak"></aside>
+    <main class="content">
+      <div class="toolbar">
+        <div class="res" id="res-vak"></div>
+        <div class="sp"></div>
+        <select id="sort-vak" title="排序方式">
+          <option value="diff-asc">投稿难度：易 → 难（默认）</option>
+          <option value="diff-desc">投稿难度：难 → 易</option>
+          <option value="wl-asc">Белый список：1 级优先</option>
+          <option value="cat-asc">ВАК 类别：К1 优先</option>
+          <option value="idx-desc">国际收录数量：多 → 少</option>
+          <option value="freq-desc">出版频次：高 → 低</option>
+          <option value="title">刊名：А → Я</option>
+        </select>
+        <div class="seg" id="view-vak">
+          <button data-v="card" class="on">卡片</button><button data-v="table">表格</button>
+        </div>
+        <button class="btn sm" id="csv-vak">导出 CSV</button>
+      </div>
+      <div class="chips" id="chips-vak"></div>
+      <div id="list-vak"></div>
+      <div class="loadmore" id="more-vak"></div>
+    </main>
+  </div>
+</section>
+
+<!-- ======================= RINC ======================= -->
+<section class="tab-pane" id="tab-rinc">
+  <div class="wrap">
+    <aside class="side" id="side-rinc"></aside>
+    <main class="content">
+      <div class="toolbar">
+        <div class="res" id="res-rinc"></div>
+        <div class="sp"></div>
+        <select id="sort-rinc">
+          <option value="diff-asc">投稿难度：易 → 难（默认）</option>
+          <option value="diff-desc">投稿难度：难 → 易</option>
+          <option value="idx-desc">国际收录数量：多 → 少</option>
+          <option value="title">刊名：А → Я</option>
+        </select>
+        <div class="seg" id="view-rinc">
+          <button data-v="card" class="on">卡片</button><button data-v="table">表格</button>
+        </div>
+        <button class="btn sm" id="csv-rinc">导出 CSV</button>
+      </div>
+      <div class="chips" id="chips-rinc"></div>
+      <div class="note-box" id="rinc-note"></div>
+      <div id="list-rinc"></div>
+      <div class="loadmore" id="more-rinc"></div>
+    </main>
+  </div>
+</section>
+
+<!-- ======================= PUBS ======================= -->
+<section class="tab-pane" id="tab-pubs">
+  <main class="content" style="max-width:1100px">
+    <div class="panel">
+      <h3>团队发表成果 · 按 ГОСТ 著录</h3>
+      <p>根据上传的发表证书（справка / свидетельство / сертификат РИНЦ）逐条录入，并与已出刊 PDF 核对作者、刊名、年份、卷期与页码。每条按 <b>ГОСТ 7.0.5-2008 / ГОСТ Р 7.0.5-2008</b> 格式给出完整著录（作者 — 篇名 — 刊名 — 年 — 卷期 — 页码 — DOI）。「已出刊」为有页码的正式发表；「已录用」为编辑部 справка 证明已接收、页码待出刊后确定。</p>
+      <div class="pub-tools">
+        <input type="search" id="pubs-q" placeholder="检索：作者 / 篇名 / 刊名 / 年份 / DOI">
+        <select id="pubs-member"></select>
+        <select id="pubs-status">
+          <option value="">全部状态</option>
+          <option value="published">已出刊</option>
+          <option value="accepted">已录用（в печати）</option>
+        </select>
+        <button class="btn sm" id="pubs-copy-all">复制全部 ГОСТ</button>
+        <button class="btn sm" id="pubs-csv">导出 CSV</button>
+      </div>
+      <div class="pub-res" id="pubs-res"></div>
+    </div>
+    <div id="pubs-list"></div>
+  </main>
+</section>
+
+<!-- ======================= LOG ======================= -->
+<section class="tab-pane" id="tab-log">
+  <main class="content" style="max-width:1100px">
+    <div class="panel">
+      <h3>团队投稿记录</h3>
+      <p>本页是 <b>GitHub Pages 静态镜像</b>：在期刊卡片或详情里把期刊标记为「已发表 / 合作过 / 想投」时，记录只保存在<b>当前浏览器（localStorage）</b>，不会同步给其他人，可用下方按钮导出 / 导入 JSON 备份。需要团队多人实时共享同一份投稿记录，请使用 <a href="https://workbuddy.link/p/vVZcsqi3eZfUjtdwTzJ5Fm" target="_blank" rel="noopener">WorkBuddy 共享版 ↗</a>。</p>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn sm" id="log-export">导出 JSON 备份</button>
+        <button class="btn sm" id="log-import-btn">导入 JSON 备份</button>
+        <input type="file" id="log-file" accept="application/json" style="display:none">
+        <button class="btn sm" id="log-clear">清空全部记录</button>
+        <span class="db-status" id="db-status">本机静态模式：记录仅保存在当前浏览器</span>
+      </div>
+    </div>
+    <div id="log-table" data-sp-bindable="database" data-sp-database-id="db:marks"></div>
+  </main>
+</section>
+
+<!-- ======================= DOC ======================= -->
+<section class="tab-pane" id="tab-doc">
+  <main class="content doc" style="max-width:980px">
+    <div class="panel">
+      <h3>数据覆盖</h3>
+      <div class="coverage" id="coverage"></div>
+      <p class="foot-note" id="coverage-note"></p>
+    </div>
+
+    <h2>1. 数据来源与日期</h2>
+    <table class="idx-table">
+      <tr><th>数据</th><th>来源</th><th>日期 / 规模</th><th>用途</th></tr>
+      <tr><td>ВАК 名单（Перечень）与 К1/К2/К3 分级、专业代码（全学科）</td><td>ВАК 名单 xlsx（按 02.11.2026 版解析，公开镜像 alexeilutay/scilists）</td><td>2026-11-02；<b data-doc="n">3,243</b> 刊</td><td>ВАК 期刊全集、类别、学科门类与专业筛选</td></tr>
+      <tr><td>Белый список / ЕГПНИ 级别、WoS、Scopus、RSCI、ERIH PLUS、DOAJ、EI (Compendex)</td><td>РЦНИ 公开 CSV（journalrank.rcsi.science，字段 wos_cc / scopus / rsci / cpx / erih / doaj / level_2023-2026）</td><td>下载于 2026-12-23；31,575 条记录</td><td>除 ВАК 外的索引标注（按 ISSN 匹配 <b data-doc="rcsi">2,575</b> 刊）</td></tr>
+      <tr><td>APC / 评审方式</td><td>DOAJ API</td><td>2026-12-23；匹配 <b data-doc="doaj">—</b> 刊</td><td>费用（免费/收费）与评审类型</td></tr>
+      <tr><td>期刊官网地址</td><td>期刊官网核实（人工）、OpenAlex、vak.academy 缓存</td><td>2026-12-23；<b data-doc="site">—</b> 刊</td><td>官网 / 投稿须知链接</td></tr>
+      <tr><td>РИНЦ 期刊目录（全量）</td><td>eLIBRARY.RU「Каталог журналов」<code>titles.asp</code>，筛选「индексируется в РИНЦ」（<code>risc=0</code>），按刊名升序逐页解析（每页 100 条，共 62 页）</td><td>2026-12-23；<b data-doc="rinc">6,199</b> 刊</td><td>РИНЦ 模块（其中 <b data-doc="rincvak">—</b> 刊同时在 ВАК 名册；<b data-doc="rincnew">—</b> 刊属于 2025 年起新收录组）</td></tr>
+      <tr><td>eLibrary 学科分类（72 类）</td><td>同一目录页按 <code>rubriccode</code> 逐类抓取</td><td>2026-12-23；<b data-doc="rincrub">—</b> 刊带分类</td><td>РИНЦ 模块的「eLibrary 学科分类」筛选与标签</td></tr>
+      <tr><td>创办机构、周期、篇幅、作者资格、费用、审稿</td><td><b data-doc="verified">28</b> 本重点期刊官网作者须知（逐页阅读）</td><td>2026-12-23</td><td>卡片与详情中的「已核实」字段</td></tr>
+      <tr><td>团队投稿记录（已发表 / 合作过 / 想投 / 备注）</td><td>GitHub Pages 静态版：浏览器本地存储（localStorage），可导出 / 导入 JSON；多人共享见 <a href="https://workbuddy.link/p/vVZcsqi3eZfUjtdwTzJ5Fm" target="_blank" rel="noopener">WorkBuddy 共享版 ↗</a></td><td>本机保存</td><td>本机标记与筛选器联动；实时共享请用 WorkBuddy 版</td></tr>
+      <tr><td>团队发表成果（ГОСТ 著录）</td><td>用户上传的发表证书（справка о публикации / свидетельство / сертификат РИНЦ）与已出刊 PDF 逐条核对</td><td>2026-12-24；<b data-doc="pubs">—</b> 篇（已出刊 <b data-doc="pubspub">—</b>、已录用 <b data-doc="pubsacc">—</b>）</td><td>期刊卡片徽章、详情弹窗与「团队发表（ГОСТ）」页</td></tr>
+    </table>
+
+    <h2>2. 各索引的含义（标注口径）</h2>
+    <ul>
+      <li><b>ВАК（К1 / К2 / К3）</b>：俄罗斯最高学位论文主要成果发表期刊清单及类别。К1 最高、К3 最低；「类别未列明」表示在名单中但分级表未列类别。</li>
+      <li><b>Белый список（ЕГПНИ / 白名单）</b>：РЦНИ 运营的期刊分级（1–4 级，1 级最高）。本库取 2026 → 2025 → 2023 年最新可得级别并标注年份；绝大多数为 2025 年评估结果。</li>
+      <li><b>Web of Science</b>：取自 РЦНИ 字段 wos_cc（Web of Science Core Collection，含 ESCI）。</li>
+      <li><b>Scopus</b>、<b>ERIH PLUS</b>、<b>DOAJ</b>、<b>RSCI（РИНЦ 核心 / Russian Science Citation Index on WoS）</b>：均取自 РЦНИ 同名布尔字段。RSCI 是 РИНЦ 的核心子集，不等同于 РИНЦ 收录。</li>
+      <li><b>EI / Compendex</b>：取自 РЦНИ 字段 cpx，全学科库中可见于工程技术类期刊。</li>
+      <li><b>РИНЦ（eLIBRARY.RU）</b>：广义索引。本库 РИНЦ 模块收录 eLIBRARY.RU「Каталог журналов」中标注为 <b>индексируется в РИНЦ</b> 的全部 <b data-doc="rinc">6,199</b> 种期刊（2026-12-23 抓取）；该目录共 163,536 种（含大量国外出版物），本库只取 РИНЦ 收录子集。RSCI（核心集合）另有独立徽章，与 РИНЦ 收录不是一回事。</li>
+      <li><b>学科门类</b>：按 ВАК 专业代码前两位（如 5.9、1.3）自动归类，门类名取自该组专业名称括号中的科学领域；「专业代码」显示代码与专业名称（17 个语言学/教育学重点代码附中文译名）。</li>
+    </ul>
+    <p>注：按 ВАК 现行规则，被 Web of Science / Scopus 收录的俄罗斯期刊视为自动进入 Перечень，因此 <b>《Вопросы языкознания》不在 2026-11-02 名册正文中但按规则属于 ВАК 期刊</b>（本库已标注「名册外·自动认定」，类别需向编辑部核实）。</p>
+
+    <h2>3. 「投稿难度」评分模型</h2>
+    <p>难度分 0–100，分值越高越难。各分项按权重加权；<b>未核实字段按中性值 0.5 计入</b>（不偏向易也不偏向难），同时按「可得权重」给出完整度百分比。因此它是<b>可解释的启发式排序</b>，不是官方录取率。各分项与权重：</p>
+    <table class="idx-table">
+      <tr><th>分项</th><th>权重</th><th>取值</th></tr>
+      <tr><td>ВАК 类别</td><td>30</td><td>К1 = 1.00；К2 = 0.60；К3 = 0.30；类别未列明 = 0.15；未核实 = 0.50</td></tr>
+      <tr><td>Белый список</td><td>25</td><td>1 级 = 1.00；2 级 = 0.60；3 级 = 0.30；4 级 = 0.10；未列入 = 0；未核实 = 0.50</td></tr>
+      <tr><td>国际收录</td><td>20</td><td>WoS +0.50、Scopus +0.35、RSCI +0.15、EI +0.10、ERIH PLUS +0.05、DOAJ +0.05（合计封顶 1.00）</td></tr>
+      <tr><td>发表费用与竞争</td><td>15</td><td>免费 = 0.80（已知高拒稿率如《Высшее образование в России》约 75% → 1.00）；收费 = 0.15；未核实 = 0.50</td></tr>
+      <tr><td>出版频次（容量）</td><td>10</td><td>≥10 期/年 = 0.10；6–9 期 = 0.30；4–5 期 = 0.55；2–3 期 = 0.85；1 期 = 1.00；未核实 = 0.50</td></tr>
+    </table>
+    <p>计算：<code>难度 = 100 × Σ(权重×取值) ÷ 100</code>（未核实项取值 0.5）；完整度 = 已核实字段权重之和（%）；分级：<b>易</b> &lt; 25、<b>较易</b> 25–44、<b>中等</b> 45–59、<b>较难</b> 60–74、<b>难</b> ≥ 75。详情页逐项列出得分与完整度。由于只有 <b data-doc="verified">28</b> 本重点期刊核实了费用与周期，其余期刊的「费用/频次」按中性 0.5 处理，完整度约 45%–75%——请把分数当作初筛顺序，而非承诺。</p>
+
+    <h2>4. 已核实的字段（28 本重点期刊）</h2>
+    <p>这 28 本期刊逐页核对了官网作者须知：创办年份与机构、出版周期、篇幅上限、作者资格要求、发表费用、评审方式与审稿时长。其余期刊对应字段显示「未核实」，并附官网与投稿须知链接供自行确认；卡片上的「免费/收费」若无核实则来自 DOAJ 的 APC 标注并注明来源。</p>
+
+    <h2>5. РИНЦ 模块（eLibrary 期刊目录）与限制</h2>
+    <ul>
+      <li><b>数据来源</b>：eLIBRARY.RU「Каталог журналов」<code>https://elibrary.ru/titles.asp</code>，筛选 <b>индексируется в РИНЦ</b>（<code>risc=0</code>），按刊名升序分 62 页解析全部 <b data-doc="rinc">6,199</b> 种期刊：刊名、eLibrary ID、出版机构（eLibrary 著录）、总期数、总文章数、被引次数。另按目录的 <b>72 个学科分类</b>（<code>rubriccode</code>）逐类抓取，为每刊标注 eLibrary 学科分类。</li>
+      <li><b>与 ВАК / РЦНИ 的匹配</b>：按归一化刊名（含 ВАК 名册的主标题、其他语言标题与曾用名别名）把 РИНЦ 期刊与 ВАК 名册、РЦНИ CSV 相匹配：<b data-doc="rincvak">—</b> 种同时出现在 ВАК 名册（合并显示 ВАК 类别、专业代码、学科门类与全部索引）；<b data-doc="rinciss">—</b> 种取得 ISSN，并据此带出 Белый список 级别与 WoS / Scopus / RSCI / DOAJ 等索引；<b data-doc="rincnew">—</b> 种属于 2025 年起新收录组（eLibrary 参考组 50，标「2025 新收录」）。</li>
+      <li><b>ISSN 补全（2026-12-24）</b>：先按刊名（精确 → 近似 → 俄文音译）把缺失 ISSN 的 РИНЦ 记录与 Crossref 全部期刊题录、OpenAlex 俄/独联体来源、DOAJ、РЦНИ Белый список、ВАК 名册、Wikidata 逐条匹配，补 <b data-doc="rincissfill">—</b> 条；再用已登录 eLibrary 会话逐条抓取剩余记录的期刊详情页（<code>title_about_new.asp</code>，含印刷版与电子版 ISSN 字段）核对（累计已核对 <b data-doc="rincisschecked">—</b> 条；尚有 <b data-doc="rincissunchecked">—</b> 条待核对），又补 <b data-doc="rincisselib">—</b> 条，并确认 <b data-doc="rincissnok">—</b> 条在详情页本来就没有 ISSN（多为会议论文集、年鉴等连续出版物）。累计 <b data-doc="rinciss">—</b> 条有 ISSN，仍缺 <b data-doc="rincissmiss">—</b> 条。详情页 ISSN 后会注明补齐来源（如「据 eLibrary 详情页补全」）。</li>
+      <li><b>学科筛选</b>：РИНЦ 模块可按 eLibrary 的 72 个学科分类筛选（如语言学、经济学、医学与卫生保健等，界面显示中文，下拉悬停显示俄文原名），同时保留「已匹配 ВАК 的期刊」的学科门类与专业代码筛选。</li>
+      <li><b>限制</b>：eLibrary 期刊详情页（ISSN、主题、创办机构、费用、投稿要求）对未登录 IP 限制，只有在登录会话下才可读取；本次仅用该会话抓取了「ISSN 印刷/电子版」两个字段（共 <b data-doc="rincisselib">—</b> 条补到、<b data-doc="rincissnok">—</b> 条确认无 ISSN），未抓取主题、创办机构、费用与投稿要求，这些字段仍显示「未核实」，不伪造数据。卡片与详情保留「eLibrary ↗」直达入口，便于人工核对。</li>
+    </ul>
+
+    <h2>6. 团队投稿记录与多人共享</h2>
+    <ul>
+      <li>本页托管在 GitHub Pages（<a href="https://kdlkdl111.github.io/russian-journal-workbench/">https://kdlkdl111.github.io/russian-journal-workbench/</a>），是纯静态镜像；期刊主数据（<b data-doc="n">3,244</b> 条 ВАК + <b data-doc="rinc">6,199</b> 条 РИНЦ）内嵌在页面数据文件 <code>data.js</code> 中，访问稳定、不依赖第三方 API。</li>
+      <li>静态版没有云端写入能力：「已发表 / 合作过 / 想投」标记与备注只保存在当前浏览器的 localStorage（同一浏览器内保持不变，换设备或清缓存会丢失，可导出 / 导入 JSON 备份）；团队成员实时共享同一份记录与备注，请使用 <a href="https://workbuddy.link/p/vVZcsqi3eZfUjtdwTzJ5Fm" target="_blank" rel="noopener">WorkBuddy 共享版 ↗</a>（同一份期刊数据，记录写入云端数据表 <code>投稿记录</code>）。</li>
+      <li>「已发表」「合作过」「想投」可在卡片、详情弹窗或记录页修改；左侧筛选器可按标记隐藏已发表/合作过的期刊。</li>
+    </ul>
+
+    <h2>7. 已知局限</h2>
+    <ul>
+      <li><b>eLIBRARY.RU</b>：期刊目录列表页（<code>titles.asp</code>）与学科筛选可公开读取，但请求过密会触发 IP 验证码；本库分页抓取后已本地缓存（<code>research/data/rinc_cache/</code>）。期刊详情页对未登录 IP 限制，须带登录会话 Cookie 慢速逐条抓取（<code>research/fetch_elibrary_issn.py</code>，结果存 <code>research/data/elibrary_issn.jsonl</code>，登录态失效或触发人机验证后需重新提供并等待解封）。缺失 ISSN 的补全链：先按刊名多源匹配（<code>research/fill_issn.py</code>），再以 eLibrary 详情页核对（<code>research/apply_elibrary_issn.py</code> → <code>research/data/issn_fill.json</code>）。</li>
+      <li><b>Web of Science / Scopus 等</b>：索引字段来自 РЦНИ 2026-12 CSV 的按年快照，可能与期刊官网最新自述略有出入。</li>
+      <li><b>官网地址</b>：约 <b data-doc="sitepct">—</b> 的期刊有可自动获取的官网（人工 + OpenAlex + 缓存）；其余提供「Яндекс 搜索官网」与 eLibrary 快捷入口。</li>
+      <li><b>投稿难易</b>：俄罗斯期刊极少公布接受率/审稿周期，模型以可得的门槛信号（类别、白名单、索引、收费、频次）近似；发表费金额除已核实者外未入库。</li>
+      <li><b>名单时效</b>：ВАК 名单每年多次更新，白名单级别按年评估；请以页面底部标注的数据日期为准。</li>
+    </ul>
+
+    <h2>8. 如何更新数据</h2>
+    <ul>
+      <li>把新版 ВАК 名单 xlsx 放到 <code>research/data/vak_list_2026_11_02.xlsx</code>（或改脚本内文件名），更新 РЦНИ CSV 到 <code>research/data/rcsi_white.csv</code>。</li>
+      <li>РИНЦ 列表：<code>python3 research/fetch_rinc.py</code> 重新抓取 eLibrary 目录（<code>risc=0</code>）与 72 个学科分类，输出 <code>research/data/rinc_catalog.json</code>（每页间隔约 7 秒，遇验证码自动等待，缓存于 <code>research/data/rinc_cache/</code>）；<code>research/data/rinc2025.json</code> 仅用于标记「2025 新收录组」。</li>
+      <li>清空 <code>research/data/doaj_cache.json</code> / <code>openalex_cache.json</code> 可重新查询；运行 <code>python3 research/build_dataset.py</code>。</li>
+      <li>重新生成页面：<code>python3 research/build_app.py</code>（同时输出本地离线版 <code>journal-workbench.html</code> 与云端版 <code>hosted/index.html</code> + <code>hosted/data.js</code>）。</li>
+      <li>团队发表：在 <code>research/team_pubs.py</code> 的 <code>PUBS</code> 列表里新增/修改条目（作者、篇名、刊名、年卷期页、DOI、证书文件名），再运行 <code>python3 research/build_app.py</code>。ГОСТ 著录由脚本自动拼接。</li>
+      <li>同步 GitHub Pages：<code>python3 research/build_app.py</code> 会同时生成 <code>github/</code> 目录（<code>index.html</code> + <code>data.js</code> + <code>.nojekyll</code>），将其内容推送到仓库 <code>kdlkdl111/russian-journal-workbench</code> 的 <code>main</code> 分支根目录即可更新线上静态页。</li>
+    </ul>
+
+    <h2>9. 团队发表成果（ГОСТ 著录）说明</h2>
+    <ul>
+      <li><b>来源</b>：用户在「郭 公费 /郭 代发」「文章发表」「Справка о публикации」三个文件夹中上传的证书，包括编辑部 <b>Справка о публикации / Справка о принятии статьи к публикации</b>、<b>Свидетельство о публикации</b>、<b>Сертификат РИНЦ</b>，以及对应期刊的<b>已出刊 PDF</b>（用于核对篇名、作者顺序、起止页码与 DOI）。</li>
+      <li><b>著录格式</b>：<code>Авторы. Название статьи // Название журнала. — Год. — Т. X, № N. — С. A–B. — DOI: ...</code>（ГОСТ 7.0.5-2008 / ГОСТ Р 7.0.5-2008）；论文集/会议录用 <code>// Название сборника. — Город : Издательство, Год. — С. A–B.</code>。作者顺序按原刊署名；中文姓名（Кун Дэлун、Ма Юйцин 等）按原刊拼写保留全名。</li>
+      <li><b>状态</b>：「已出刊」= 已核实到出版页码；「已录用」= 只有 редакция 的 справка（接收函），卷期已定但页码尚未确定（如 № 1/2026、№ 3/2026、№ 2/2027、в печати）。已录用条目不编造页码。</li>
+      <li><b>查看方式</b>：①「团队发表（ГОСТ）」页可检索、按成员/状态筛选、复制单条或全部 ГОСТ、导出 CSV；②ВАК / РИНЦ 期刊卡片的「团队发表 N」徽章；③打开期刊详情弹窗，在「团队在该刊的发表（ГОСТ）」一节看到完整著录，并可点击「在期刊中查看」跳转到对应期刊。</li>
+      <li><b>注意</b>：证书中的作者单位、页码以最终出刊版本为准；如证书与 PDF 不一致，以 PDF 为准。已出刊条目的页码已通过 PDF 版面或 DOI 元数据核对（Crossref）。</li>
+    </ul>
+  </main>
+</section>
+
+<div class="mask" id="mask">
+  <div class="modal" id="modal">
+    <button class="m-close" id="m-close">×</button>
+    <div id="m-inner"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="data.js"></script>
+
+<script>
+(function(){
+"use strict";
+
+var DATA = window.__DATA__;
+if(!DATA || !DATA.journals){
+  document.body.insertAdjacentHTML('afterbegin', '<div class="empty"><b>数据文件未加载</b>请确认 data.js 与本页位于同一目录。</div>');
+  return;
+}
+var ISSN_SRC_NAME = {elibrary:'eLibrary 详情页', rcsi:'Белый список РЦНИ', vak:'ВАК 名册', crossref:'Crossref', openalex:'OpenAlex', doaj:'DOAJ', wikidata:'Wikidata'};
+
+/* ================= helpers ================= */
+function $(s, el){ return (el || document).querySelector(s); }
+function $$(s, el){ return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+function setHTML(el, html){
+  if(!el) return;
+  var doc = new DOMParser().parseFromString(html, 'text/html');
+  var frag = document.createDocumentFragment();
+  Array.prototype.forEach.call(doc.body.childNodes, function(n){
+    frag.appendChild(document.importNode(n, true));
+  });
+  while(el.firstChild) el.removeChild(el.firstChild);
+  el.appendChild(frag);
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function shortTitle(t){
+  t = String(t || ''); var out = '', i = 0;
+  while(i < t.length){
+    if(t.charAt(i) === '('){
+      var d = 0, j = i;
+      for(; j < t.length; j++){
+        if(t.charAt(j) === '(') d++;
+        else if(t.charAt(j) === ')'){ d--; if(d === 0) break; }
+      }
+      var inner = t.slice(i + 1, j);
+      if(/^(до\s|перевод|бывш)/i.test(inner.trim())){ i = j + 1; while(t.charAt(i) === ' ') i++; continue; }
+      out += t.slice(i, j + 1); i = j + 1; continue;
+    }
+    out += t.charAt(i); i++;
+  }
+  return out.replace(/\s+/g, ' ').replace(/[\s,;]+$/, '').trim() || String(t);
+}
+function today(){ return new Date().toISOString().slice(0, 10); }
+function specKey(c){ return String(c).split('.').map(function(x){ return parseInt(x, 10) || 0; }); }
+function cmpSpec(a, b){
+  var x = specKey(a), y = specKey(b);
+  for(var i = 0; i < Math.max(x.length, y.length); i++){
+    var d = (x[i] || 0) - (y[i] || 0);
+    if(d) return d;
+  }
+  return 0;
+}
+function groupOfCode(c){ return String(c).replace(/\.[^.]+$/, ''); }
+
+var CODE_ZH = {
+ '5.8.1':['教育学总论、教育与教育史','Общая педагогика, история педагогики и образования'],
+ '5.8.2':['教学理论与方法（各领域/各层次）','Теория и методика обучения и воспитания'],
+ '5.8.3':['矫正教育学（缺陷教育学）','Коррекционная педагогика'],
+ '5.8.7':['职业教育方法与技术','Методология и технология профессионального образования'],
+ '5.9.1':['俄罗斯文学与俄罗斯各民族文学','Русская литература и литературы народов РФ'],
+ '5.9.2':['世界各民族文学','Литературы народов мира'],
+ '5.9.3':['文学理论','Теория литературы'],
+ '5.9.4':['民俗学','Фольклористика'],
+ '5.9.5':['俄语与俄罗斯各民族语言','Русский язык. Языки народов России'],
+ '5.9.6':['外国语言（指定语种）','Языки народов зарубежных стран'],
+ '5.9.7':['古典、拜占庭与新希腊语文学','Классическая, византийская и новогреческая филология'],
+ '5.9.8':['理论、应用与对比语言学','Теоретическая, прикладная и сравнительно-сопоставительная лингвистика'],
+ '5.9.9':['媒体传播与新闻学','Медиакоммуникации и журналистика'],
+ '5.12.1':['认知过程跨学科研究','Междисциплинарные исследования когнитивных процессов'],
+ '5.12.2':['脑科学跨学科研究','Междисциплинарные исследования мозга'],
+ '5.12.3':['语言跨学科研究','Междисциплинарные исследования языка'],
+ '5.12.4':['认知建模','Когнитивное моделирование']
+};
+function codeLabel(c){
+  if(CODE_ZH[c]) return CODE_ZH[c][0];
+  return (DATA.codeNames && DATA.codeNames[c]) || '';
+}
+function codeTitle(c){
+  if(CODE_ZH[c]) return CODE_ZH[c][1];
+  return (DATA.codeNames && DATA.codeNames[c]) || '';
+}
+
+/* ================= scoring ================= */
+function scoreJournal(j){
+  var comps = [];
+  comps.push(j.cat
+    ? {key:'cat', label:'ВАК 类别', w:30, val:(j.cat === 'К1' ? 1 : j.cat === 'К2' ? 0.6 : j.cat === 'К3' ? 0.3 : 0.15), known:true, txt:j.cat}
+    : {key:'cat', label:'ВАК 类别', w:30, val:0.5, known:false, txt:'未核实 / 未列明'});
+  comps.push(j.wlEff != null
+    ? {key:'wl', label:'Белый список', w:25, val:(({1:1, 2:0.6, 3:0.3, 4:0.1})[j.wlEff] != null ? ({1:1, 2:0.6, 3:0.3, 4:0.1})[j.wlEff] : 0), known:true, txt:j.wlEff + ' 级' + (j.wlYear ? '（' + j.wlYear + '）' : '')}
+    : {key:'wl', label:'Белый список', w:25, val:0.5, known:false, txt:'未核实'});
+  var idx = 0;
+  if(j.wos) idx += 0.50;
+  if(j.scopus) idx += 0.35;
+  if(j.rsci) idx += 0.15;
+  if(j.cpx) idx += 0.10;
+  if(j.erih) idx += 0.05;
+  if(j.doaj) idx += 0.05;
+  var idxTxt = [j.wos && 'WoS', j.scopus && 'Scopus', j.rsci && 'RSCI', j.cpx && 'EI', j.erih && 'ERIH PLUS', j.doaj && 'DOAJ'].filter(Boolean).join(' · ') || '无';
+  comps.push({key:'idx', label:'国际 / 核心收录', w:20, val:Math.min(1, idx), known:true, txt:idxTxt});
+  if(j.fee === 'paid') comps.push({key:'fee', label:'费用与竞争', w:15, val:0.15, known:true, txt:'收费'});
+  else if(j.fee === 'free') comps.push({key:'fee', label:'费用与竞争', w:15, val:j.highReject ? 1.0 : 0.8, known:true, txt:'免费' + (j.highReject ? '（高拒稿信号）' : '')});
+  else comps.push({key:'fee', label:'费用与竞争', w:15, val:0.5, known:false, txt:'未核实'});
+  if(j.freq){
+    var f = Number(j.freq);
+    var v = f >= 10 ? 0.10 : f >= 6 ? 0.30 : f >= 4 ? 0.55 : f >= 2 ? 0.85 : 1.0;
+    comps.push({key:'freq', label:'出版频次', w:10, val:v, known:true, txt:f + ' 期/年'});
+  } else comps.push({key:'freq', label:'出版频次', w:10, val:0.5, known:false, txt:'未核实'});
+
+  var num = 0, den = 0;
+  comps.forEach(function(c){ c.contrib = c.w * c.val; num += c.contrib; den += c.w; });
+  return {score:Math.round(100 * num / den * 10) / 10, conf:comps.reduce(function(a, c){ return a + (c.known ? c.w : 0); }, 0), comps:comps};
+}
+function diffLevel(s){ return s < 25 ? 0 : s < 45 ? 1 : s < 60 ? 2 : s < 75 ? 3 : 4; }
+var DIFF_LABEL = ['易', '较易', '中等', '较难', '难'];
+var DIFF_DESC = ['门槛低，可优先考虑', '门槛较低', '中等门槛', '门槛较高', '门槛高，需充分准备'];
+function confLabel(c){ return c >= 80 ? '完整度高' : c >= 60 ? '完整度中' : '完整度低'; }
+
+/* ================= shared marks (cloud table) ================= */
+var smart = (typeof window !== 'undefined' && window.__SMART_PAGE__) ? window.__SMART_PAGE__ : null;
+var db = (smart && smart.database) ? smart.database : null;
+var DB_ID = 'db:marks';
+var LS_MARKS = 'rjw.marks.v1';
+var marks = {};
+var markRec = {};
+var dbLoaded = false;
+var dbError = '';
+var queues = {};
+
+function loadLocalMarks(){
+  try{ marks = JSON.parse(localStorage.getItem(LS_MARKS) || '{}') || {}; }catch(e){ marks = {}; }
+}
+function saveLocalMarks(){
+  try{ localStorage.setItem(LS_MARKS, JSON.stringify(marks)); }catch(e){ /* ignore */ }
+}
+function saveDraft(id, m){
+  try{ localStorage.setItem('rjw.markdraft', JSON.stringify({id:id, status:m.status, note:m.note || '', updated:m.updated || today()})); }catch(e){ /* ignore */ }
+}
+function readDraft(){
+  try{ return JSON.parse(localStorage.getItem('rjw.markdraft') || 'null'); }catch(e){ return null; }
+}
+function clearDraft(){
+  try{ localStorage.removeItem('rjw.markdraft'); }catch(e){ /* ignore */ }
+}
+function setDbStatus(txt, cls){
+  var el = $('#db-status');
+  if(el){ el.textContent = txt; el.className = 'db-status' + (cls ? ' ' + cls : ''); }
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $('#toast'); if(!t) return;
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 3200);
+}
+function showDbError(err){
+  dbError = String((err && err.message) || err || '未知错误');
+  setDbStatus('共享记录加载失败：' + dbError + '（请刷新重试）', 'err');
+  if(typeof toast === 'function') toast('共享记录加载失败，请刷新重试');
+  renderLog();
+}
+
+function applyRows(rows){
+  var m = {}, r = {};
+  (rows || []).forEach(function(row){
+    var id = row['期刊ID']; if(!id) return;
+    var status = row['状态'] || '';
+    if(!status) return;
+    m[id] = {status:status, note:row['备注'] || '', updated:row['更新日期'] || '', title:row['刊名'] || '', issn:row['ISSN'] || ''};
+    r[id] = row._id;
+  });
+  marks = m; markRec = r; dbLoaded = true; dbError = '';
+  refreshAll();
+}
+function loadMarksFromDB(cursor, acc, guard){
+  acc = acc || []; guard = guard || 0;
+  if(guard > 50){ applyRows(acc); return Promise.resolve(); }
+  return Promise.resolve(db.query({databaseId:DB_ID, pageSize:200, startCursor:cursor})).then(function(res){
+    acc = acc.concat((res && res.results) || []);
+    var next = res && res.nextCursor;
+    if(res && res.hasMore && next && next !== cursor && (res.results || []).length){
+      return loadMarksFromDB(next, acc, guard + 1);
+    }
+    applyRows(acc); return null;
+  });
+}
+function reloadMarks(){
+  if(!db) return Promise.resolve();
+  return loadMarksFromDB().catch(function(err){ showDbError(err); });
+}
+function persist(id){
+  if(!db){ saveLocalMarks(); return; }
+  var prev = queues[id] || Promise.resolve();
+  queues[id] = prev.then(function(){ return doPersist(id); }).catch(function(err){ showDbError(err); });
+}
+function doPersist(id){
+  if(!db) return Promise.resolve();
+  var m = marks[id];
+  var recId = markRec[id];
+  if(!m){
+    if(!recId) return Promise.resolve();
+    return Promise.resolve(db.deleteRecord({databaseId:DB_ID, recordId:recId})).then(function(){
+      delete markRec[id];
+    });
+  }
+  var j = findJournal(id);
+  var props = {
+    '期刊ID':{text:id},
+    '刊名':{text:(j && j.title) || m.title || ''},
+    'ISSN':{text:(j && j.issn) || m.issn || ''},
+    '状态':{text:m.status || ''},
+    '备注':{text:m.note || ''},
+    '更新日期':{text:m.updated || today()}
+  };
+  if(recId){
+    return Promise.resolve(db.updateRecord({databaseId:DB_ID, recordId:recId, properties:props}));
+  }
+  saveDraft(id, m);
+  return Promise.resolve(db.addRecord({databaseId:DB_ID, properties:props})).then(function(){
+    return loadMarksFromDB();
+  }).then(function(){ clearDraft(); });
+}
+
+/* ================= state ================= */
+DATA.journals.forEach(function(j){ j._sc = scoreJournal(j); });
+DATA.rinc.forEach(function(j){ j._sc = scoreJournal(j); });
+
+var CODE_COUNTS = {};
+DATA.journals.forEach(function(j){ (j.specs || []).forEach(function(c){ CODE_COUNTS[c] = (CODE_COUNTS[c] || 0) + 1; }); });
+var RINC_CODE_COUNTS = {};
+DATA.rinc.forEach(function(j){ (j.specs || []).forEach(function(c){ RINC_CODE_COUNTS[c] = (RINC_CODE_COUNTS[c] || 0) + 1; }); });
+var RUB = {};
+(DATA.rubrics || []).forEach(function(r){ RUB[r.k] = r; });
+function rubZh(code){ return RUB[code] ? RUB[code].zh : code; }
+function rubName(code){ return RUB[code] ? RUB[code].ru : code; }
+DATA.rinc.forEach(function(j){ j._rt = (j.rubrics || []).map(function(c){ return rubZh(c) + ' ' + rubName(c); }).join(' '); });
+
+/* ================= team publications (ГОСТ) ================= */
+var PUBS = (DATA.pubs && DATA.pubs.pubs) || [];
+var PUBS_BY = {};
+var JIDS = {};
+DATA.journals.forEach(function(j){ JIDS[j.id] = 1; });
+DATA.rinc.forEach(function(j){ JIDS[j.id] = 1; });
+PUBS.forEach(function(p){
+  (p.journalIds || []).forEach(function(id){ (PUBS_BY[id] = PUBS_BY[id] || []).push(p); });
+});
+function pubCount(id){ return (PUBS_BY[id] || []).length; }
+function pubStatusBadge(p){
+  return p.status === 'published'
+    ? '<span class="b b-pub">已出刊</span>'
+    : '<span class="b b-accepted">已录用</span>';
+}
+var PAGE = 60;
+
+var S = {
+  vak:{q:'', group:'', codes:new Set(), cats:new Set(), wl:'', idx:new Set(), fee:'', freq:'', hidePub:false, hideCol:false, onlyUnmarked:false, onlySeeded:false, onlyTeam:false, sort:'diff-asc', view:'card', limit:PAGE},
+  rinc:{q:'', group:'', codes:new Set(), rubric:'', idx:new Set(), only2025:false, fee:'', freq:'', hidePub:false, hideCol:false, onlyTeam:false, sort:'diff-asc', view:'card', limit:PAGE}
+};
+var PS = { q: '', member: '', status: '' };
+
+/* ================= render sidebar ================= */
+function groupOptions(kind, list){
+  var st = S[kind], counts = {};
+  list.forEach(function(j){ (j.groups || []).forEach(function(g){ counts[g] = (counts[g] || 0) + 1; }); });
+  var opts = '<option value="">全部门类（' + list.length + ' 刊）</option>';
+  (DATA.groups || []).forEach(function(g){
+    var n = counts[g.k]; if(!n) return;
+    opts += '<option value="' + esc(g.k) + '"' + (st.group === g.k ? ' selected' : '') + '>' + esc(g.k + ' ' + g.zh + '（' + n + '）') + '</option>';
+  });
+  return opts;
+}
+function codesHTML(st, counts){
+  var all = Object.keys(DATA.codeNames || {}).filter(function(c){ return counts[c]; });
+  all.sort(cmpSpec);
+  var list = st.group ? all.filter(function(c){ return groupOfCode(c) === st.group; }) : all;
+  if(!list.length) return '<div class="note-box">该门类暂无专业代码</div>';
+  var out = '', lastG = null;
+  var gmap = {};
+  (DATA.groups || []).forEach(function(g){ gmap[g.k] = g; });
+  list.forEach(function(c){
+    var g = groupOfCode(c);
+    if(g !== lastG && !st.group){
+      out += '<div class="grp">' + esc(g + (gmap[g] ? ' ' + gmap[g].zh : '')) + '</div>';
+      lastG = g;
+    }
+    out += '<label class="chk" title="' + esc(codeTitle(c)) + '"><input type="checkbox" data-code="' + esc(c) + '"' + (st.codes.has(c) ? ' checked' : '') + '><span><b>' + esc(c) + '</b> <em>' + esc(codeLabel(c)) + '</em></span><span class="n">' + esc(String(counts[c] || 0)) + '</span></label>';
+  });
+  return out;
+}
+function sideHTML(kind){
+  var st = S[kind], h = '';
+  if(kind === 'vak'){
+    h += '<div class="fgroup"><h4>检索</h4><input type="search" id="vak-q" placeholder="刊名 / ISSN / 专业代码 / 关键词" value="' + esc(st.q) + '"></div>';
+    h += '<div class="fgroup"><h4>学科门类（全学科）</h4><select id="vak-group">' + groupOptions('vak', DATA.journals) + '</select></div>';
+    var codeCount = Object.keys(DATA.codeNames || {}).filter(function(c){ return CODE_COUNTS[c]; }).length;
+    var codesInner = codesHTML(st, CODE_COUNTS);
+    if(st.group){
+      h += '<div class="fgroup codes"><h4>专业代码（ВАК）<button data-act="clearcodes">清除</button></h4>' + codesInner + '</div>';
+    } else {
+      h += '<div class="fgroup codes"><h4>专业代码（ВАК）</h4><details><summary style="cursor:pointer;font-size:12.5px;color:var(--accent2);padding:2px 0">展开全部 ' + codeCount + ' 个专业代码（建议先选择学科门类）</summary>' + codesInner + '</details></div>';
+    }
+    h += '<div class="fgroup"><h4>ВАК 类别（未列明＝名册内但分级表未列）</h4>' +
+      ['К1', 'К2', 'К3', '未列明'].map(function(c){
+        var n = DATA.journals.filter(function(j){ return c === '未列明' ? !j.cat : j.cat === c; }).length;
+        return '<label class="opt"><input type="checkbox" data-cat="' + esc(c) + '"' + (st.cats.has(c) ? ' checked' : '') + '>' + esc(c) + '<span class="n">' + n + '</span></label>';
+      }).join('') + '</div>';
+    h += '<div class="fgroup"><h4>Белый список</h4><select id="wl-sel">' +
+      '<option value="">全部</option>' +
+      ['1', '2', '3', '4'].map(function(v){ return '<option value="' + v + '"' + (st.wl === v ? ' selected' : '') + '>' + v + ' 级' + (v === '1' ? '（最高）' : '') + '</option>'; }).join('') +
+      '<option value="none"' + (st.wl === 'none' ? ' selected' : '') + '>未列入</option></select></div>';
+    h += '<div class="fgroup"><h4>其他索引（同时满足）</h4>' +
+      [['wos', 'Web of Science'], ['scopus', 'Scopus'], ['rsci', 'RSCI（РИНЦ 核心）'], ['erih', 'ERIH PLUS'], ['doaj', 'DOAJ'], ['cpx', 'EI / Compendex']]
+      .map(function(p){ return '<label class="opt"><input type="checkbox" data-idx="' + p[0] + '"' + (st.idx.has(p[0]) ? ' checked' : '') + '>' + p[1] + '<span class="n">' + DATA.journals.filter(function(j){ return j[p[0]]; }).length + '</span></label>'; }).join('') + '</div>';
+  } else {
+    h += '<div class="fgroup"><h4>检索</h4><input type="search" id="rinc-q" placeholder="刊名 / ISSN / 出版社 / 关键词" value="' + esc(st.q) + '"></div>';
+    var ropts = '<option value="">全部分类（' + DATA.rinc.length + ' 刊）</option>';
+    (DATA.rubrics || []).forEach(function(r){
+      if(!r.n) return;
+      ropts += '<option value="' + esc(r.k) + '"' + (st.rubric === r.k ? ' selected' : '') + ' title="' + esc(r.ru) + '">' + esc(r.zh + '（' + r.n + '）') + '</option>';
+    });
+    h += '<div class="fgroup"><h4>eLibrary 学科分类</h4><select id="rinc-rubric">' + ropts + '</select></div>';
+    h += '<div class="fgroup"><h4>学科门类（已匹配 ВАК 的期刊）</h4><select id="rinc-group">' + groupOptions('rinc', DATA.rinc) + '</select></div>';
+    if(DATA.rinc.some(function(j){ return (j.specs || []).length; })){
+      var rcCount = Object.keys(RINC_CODE_COUNTS).length;
+      h += '<div class="fgroup codes"><h4>专业代码（已匹配 ВАК 的期刊）</h4><details><summary style="cursor:pointer;font-size:12.5px;color:var(--accent2);padding:2px 0">展开 ' + rcCount + ' 个专业代码（建议先选学科分类或门类）</summary>' + codesHTML(st, RINC_CODE_COUNTS) + '</details></div>';
+    }
+    h += '<div class="fgroup"><h4>其他索引（同时满足）</h4>' +
+      [['wos', 'Web of Science'], ['scopus', 'Scopus'], ['rsci', 'RSCI（РИНЦ 核心）'], ['erih', 'ERIH PLUS'], ['doaj', 'DOAJ'], ['cpx', 'EI / Compendex']]
+      .map(function(p){ return '<label class="opt"><input type="checkbox" data-idx="' + p[0] + '"' + (st.idx.has(p[0]) ? ' checked' : '') + '>' + p[1] + '<span class="n">' + DATA.rinc.filter(function(j){ return j[p[0]]; }).length + '</span></label>'; }).join('') + '</div>';
+    var n25 = DATA.rinc.filter(function(j){ return j.new2025; }).length;
+    h += '<div class="fgroup"><h4>收录批次</h4><label class="opt"><input type="checkbox" id="rinc-only2025"' + (st.only2025 ? ' checked' : '') + '>仅 2025 年起新收录组<span class="n">' + n25 + '</span></label></div>';
+  }
+  h += '<div class="fgroup"><h4>发表费用</h4><select id="' + kind + '-fee"><option value="">全部</option>' +
+    '<option value="free"' + (st.fee === 'free' ? ' selected' : '') + '>免费</option>' +
+    '<option value="paid"' + (st.fee === 'paid' ? ' selected' : '') + '>收费</option>' +
+    '<option value="unknown"' + (st.fee === 'unknown' ? ' selected' : '') + '>未核实</option></select></div>';
+  h += '<div class="fgroup"><h4>出版频次</h4><select id="' + kind + '-freq"><option value="">全部</option>' +
+    '<option value="10"' + (st.freq === '10' ? ' selected' : '') + '>≥10 期/年</option>' +
+    '<option value="6"' + (st.freq === '6' ? ' selected' : '') + '>6–9 期/年</option>' +
+    '<option value="4"' + (st.freq === '4' ? ' selected' : '') + '>4–5 期/年</option>' +
+    '<option value="3"' + (st.freq === '3' ? ' selected' : '') + '>≤3 期/年</option>' +
+    '<option value="none"' + (st.freq === 'none' ? ' selected' : '') + '>未核实</option></select></div>';
+  h += '<div class="fgroup"><h4>我的投稿状态</h4>' +
+    '<label class="opt"><input type="checkbox" id="' + kind + '-hidePub"' + (st.hidePub ? ' checked' : '') + '>隐藏「已发表」</label>' +
+    '<label class="opt"><input type="checkbox" id="' + kind + '-hideCol"' + (st.hideCol ? ' checked' : '') + '>隐藏「合作过」</label>' +
+    (kind === 'vak' ? '<label class="opt"><input type="checkbox" id="vak-onlyUnmarked"' + (st.onlyUnmarked ? ' checked' : '') + '>仅显示未标记</label>' : '') +
+    (kind === 'vak' ? '<label class="opt"><input type="checkbox" id="vak-onlySeeded"' + (st.onlySeeded ? ' checked' : '') + '>仅看已核实投稿信息<span class="n">' + DATA.journals.filter(function(j){ return j.verified; }).length + '</span></label>' : '') +
+    '<label class="opt"><input type="checkbox" id="' + kind + '-onlyTeam"' + (st.onlyTeam ? ' checked' : '') + '>仅显示有团队发表的期刊</label>' +
+    '</div>';
+  h += '<div class="actions"><button class="btn sm" data-act="reset">重置筛选</button></div>';
+  return h;
+}
+
+/* ================= filter + sort ================= */
+function passCommon(j, st){
+  if(st.q){
+    var q = st.q.toLowerCase();
+    var hay = (j.title + ' ' + (j.issn || '') + ' ' + (j.specs || []).join(' ') + ' ' + (j.note || '') + ' ' + (j.founder || '') + ' ' + (j.publisher || '') + ' ' + (j._rt || '') + ' ' + (PUBS_BY[j.id] || []).map(function(p){ return p.title + ' ' + p.authors.join(' ') + ' ' + p.gost; }).join(' ')).toLowerCase();
+    if(hay.indexOf(q) === -1){
+      if(!(j.groups || []).some(function(g){ return g.indexOf(st.q) === 0; })) return false;
+    }
+  }
+  if(st.group && (j.groups || []).indexOf(st.group) === -1) return false;
+  if(st.codes.size && !(j.specs || []).some(function(c){ return st.codes.has(c); })) return false;
+  if(st.fee){
+    var f = j.fee || 'unknown';
+    if(st.fee !== f) return false;
+  }
+  if(st.freq){
+    if(st.freq === 'none'){ if(j.freq) return false; }
+    else {
+      var n = Number(j.freq); if(!n) return false;
+      if(st.freq === '10' && n < 10) return false;
+      if(st.freq === '6' && (n < 6 || n >= 10)) return false;
+      if(st.freq === '4' && (n < 4 || n >= 6)) return false;
+      if(st.freq === '3' && n >= 4) return false;
+    }
+  }
+  return true;
+}
+function filterVak(){
+  var st = S.vak;
+  return DATA.journals.filter(function(j){
+    if(!passCommon(j, st)) return false;
+    if(st.cats.size){
+      var c = j.cat || '未列明';
+      if(!st.cats.has(c)) return false;
+    }
+    if(st.wl){
+      if(st.wl === 'none'){ if(j.wlEff != null) return false; }
+      else if(String(j.wlEff == null ? '' : j.wlEff) !== st.wl) return false;
+    }
+    var okIdx = true;
+    st.idx.forEach(function(k){ if(!j[k]) okIdx = false; });
+    if(!okIdx) return false;
+    var m = marks[j.id] && marks[j.id].status;
+    if(st.hidePub && m === 'pub') return false;
+    if(st.hideCol && m === 'col') return false;
+    if(st.onlyUnmarked && m) return false;
+    if(st.onlySeeded && !j.verified) return false;
+    if(st.onlyTeam && !pubCount(j.id)) return false;
+    return true;
+  });
+}
+function filterRinc(){
+  var st = S.rinc;
+  return DATA.rinc.filter(function(j){
+    if(!passCommon(j, st)) return false;
+    if(st.rubric && (j.rubrics || []).indexOf(st.rubric) === -1) return false;
+    if(st.idx.size){
+      var ok = true;
+      st.idx.forEach(function(k){ if(!j[k]) ok = false; });
+      if(!ok) return false;
+    }
+    if(st.only2025 && !j.new2025) return false;
+    if(st.onlyTeam && !pubCount(j.id)) return false;
+    var m = marks[j.id] && marks[j.id].status;
+    if(st.hidePub && m === 'pub') return false;
+    if(st.hideCol && m === 'col') return false;
+    return true;
+  });
+}
+function idxCount(j){ return [j.wos, j.scopus, j.rsci, j.cpx, j.erih, j.doaj].filter(Boolean).length; }
+function sortList(list, sort){
+  var arr = list.slice();
+  function cmpTitle(a, b){ return a.title.localeCompare(b.title, 'ru'); }
+  function catRank(c){ return c === 'К1' ? 1 : c === 'К2' ? 2 : c === 'К3' ? 3 : 9; }
+  if(sort === 'diff-asc') arr.sort(function(a, b){ return a._sc.score - b._sc.score || b._sc.conf - a._sc.conf || (b.verified ? 1 : 0) - (a.verified ? 1 : 0) || cmpTitle(a, b); });
+  else if(sort === 'diff-desc') arr.sort(function(a, b){ return b._sc.score - a._sc.score || cmpTitle(a, b); });
+  else if(sort === 'wl-asc') arr.sort(function(a, b){ return (a.wlEff || 9) - (b.wlEff || 9) || a._sc.score - b._sc.score || cmpTitle(a, b); });
+  else if(sort === 'cat-asc') arr.sort(function(a, b){ return catRank(a.cat) - catRank(b.cat) || a._sc.score - b._sc.score || cmpTitle(a, b); });
+  else if(sort === 'idx-desc') arr.sort(function(a, b){ return idxCount(b) - idxCount(a) || a._sc.score - b._sc.score || cmpTitle(a, b); });
+  else if(sort === 'freq-desc') arr.sort(function(a, b){ return (Number(b.freq) || 0) - (Number(a.freq) || 0) || a._sc.score - b._sc.score; });
+  else if(sort === 'title') arr.sort(cmpTitle);
+  return arr;
+}
+
+/* ================= render cards / table ================= */
+function catBadge(c){
+  if(!c) return '<span class="b b-kn" title="在 2026-11-02 ВАК 名册内，但分级表未列类别；请向编辑部核实">ВАК · 类别未列明</span>';
+  var cls = c === 'К1' ? 'b-k1' : c === 'К2' ? 'b-k2' : c === 'К3' ? 'b-k3' : 'b-kn';
+  return '<span class="b ' + cls + '">ВАК ' + esc(c) + '</span>';
+}
+function badgeRow(j){
+  var out = [];
+  if(j.listStatus === 'rinc' && !j.inVak){
+    out.push('<span class="b b-rsci" title="eLIBRARY.RU Каталог журналов：индексируется в РИНЦ">РИНЦ 收录</span>');
+  } else {
+    out.push(catBadge(j.cat));
+    if(j.listStatus === 'auto') out.push('<span class="b b-auto" title="不在 2026-11-02 名册正文；按 WoS/Scopus 自动认定规则进入 ВАК Перечень">名册外 · 自动认定</span>');
+    if(j.inVak) out.push('<span class="b b-auto" title="同时出现在 ВАК 名册">亦在 ВАК 名册</span>');
+  }
+  if(j.new2025) out.push('<span class="b b-new" title="eLibrary 参考组 50：РИНЦ 2025 年起新收录">2025 新收录</span>');
+  if(j.listStatus === 'rinc' && (j.rubrics || []).length){
+    out.push('<span class="b b-rub" title="eLibrary 学科分类：' + esc(rubName(j.rubrics[0])) + '">' + esc(rubZh(j.rubrics[0])) + '</span>');
+  }
+  if(j.wlEff != null) out.push('<span class="b b-wl" title="Белый список ' + esc(String(j.wlYear || '')) + '">白名单 ' + esc(String(j.wlEff)) + ' 级</span>');
+  if(j.wos) out.push('<span class="b b-wos">WoS</span>');
+  if(j.scopus) out.push('<span class="b b-sc">Scopus</span>');
+  if(j.rsci) out.push('<span class="b b-rsci" title="Russian Science Citation Index / РИНЦ 核心">RSCI</span>');
+  if(j.cpx) out.push('<span class="b b-ei">EI</span>');
+  if(j.erih) out.push('<span class="b b-erih">ERIH PLUS</span>');
+  if(j.doaj) out.push('<span class="b b-doaj">DOAJ</span>');
+  if(j.fee === 'free') out.push('<span class="b b-fee-free">免费发表</span>');
+  if(j.fee === 'paid') out.push('<span class="b b-fee-paid">收费发表</span>');
+  var pc = pubCount(j.id);
+  if(pc) out.push('<span class="b b-team" title="团队在该刊发表 ' + pc + ' 篇，按 ГОСТ 著录；打开「详情与评分」查看完整引文">团队发表 ' + pc + '</span>');
+  var m = marks[j.id];
+  if(m && m.status === 'pub') out.push('<span class="b b-pub">已发表</span>');
+  if(m && m.status === 'col') out.push('<span class="b b-col">合作过</span>');
+  if(m && m.status === 'target') out.push('<span class="b b-target">想投</span>');
+  return out.join('');
+}
+function fmtFee(j){
+  if(j.fee === 'free') return '免费';
+  if(j.fee === 'paid') return (j.feeNote && /\d/.test(j.feeNote)) ? '收费（有金额）' : '收费';
+  return '未核实';
+}
+function brief(txt, n){
+  txt = String(txt || '').replace(/\s+/g, ' ').trim();
+  if(!txt) return '';
+  return txt.length > (n || 34) ? txt.slice(0, n || 34) + '…' : txt;
+}
+function fact(k, v, title){
+  var known = v && v !== '未核实';
+  return '<div class="fact"' + (title ? ' title="' + esc(title) + '"' : '') + '><div class="k">' + esc(k) + '</div><div class="v ' + (known ? '' : 'unk') + '">' + esc(known ? v : '未核实') + '</div></div>';
+}
+function searchLinks(j){
+  var q = encodeURIComponent('журнал "' + j.title.replace(/\(.*?\)/g, '').trim() + '" ' + (j.issn || '') + ' официальный сайт');
+  return {
+    yandex:'https:\/\/yandex.ru/search/?text=' + q,
+    elib:'https:\/\/elibrary.ru/query_results.asp?ftext=' + encodeURIComponent(j.title.replace(/\(.*?\)/g, '').trim())
+  };
+}
+function pubMiniHTML(j){
+  var ps = PUBS_BY[j.id] || [];
+  if(!ps.length) return '';
+  return '<div class="pub-mini" title="完整 ГОСТ 见「详情与评分」"><b>团队发表 ' + ps.length + ' 篇</b>' +
+    ps.slice(0, 2).map(function(p){
+      return '<span class="ru">' + esc(brief(p.title, 78)) + ' — ' + esc(String(p.year)) + (p.pages ? ', С. ' + esc(p.pages) : ', в печати') + '</span>';
+    }).join('') + (ps.length > 2 ? '<span class="more">…</span>' : '') + '</div>';
+}
+function pubModalHTML(p){
+  var ev = (p.evidence || []);
+  return '<div class="pub-item modal-pub">' +
+    '<div class="pub-top">' + pubStatusBadge(p) +
+      '<span class="pub-year">' + esc(String(p.year)) + '</span>' +
+      '<span class="pub-pages">' + (p.pages ? 'С. ' + esc(p.pages) : '页码待出刊后确定') + '</span>' +
+      (p.volume ? '<span class="pub-vol">Т. ' + esc(p.volume) + '</span>' : '') +
+      (p.issue ? '<span class="pub-vol">№ ' + esc(p.issue) + '</span>' : '') +
+      (p.doi ? '<span class="pub-doi">DOI ' + esc(p.doi) + '</span>' : '') +
+    '</div>' +
+    '<div class="pub-gost ru">' + esc(p.gost) + '</div>' +
+    '<div class="pub-sub">作者：' + esc(p.authors.join('; ')) + ' · 团队成员：' + p.team.map(esc).join('、') + '</div>' +
+    '<div class="pub-foot">' +
+      '<button class="btn sm" data-copy-pub="' + esc(p.id) + '">复制 ГОСТ</button>' +
+      '<span class="pub-src" title="' + esc(ev.join('；')) + '">依据：' + esc(ev[0] || '—') + (ev.length > 1 ? ' 等 ' + ev.length + ' 份' : '') + '</span>' +
+    '</div>' +
+  '</div>';
+}
+function pubItemHTML(p){
+  var jid = (p.journalIds || []).filter(function(id){ return JIDS[id]; })[0];
+  var ev = (p.evidence || []);
+  return '<article class="pub-item" data-pub="' + esc(p.id) + '">' +
+    '<div class="pub-top">' + pubStatusBadge(p) +
+      '<span class="pub-year">' + esc(String(p.year)) + '</span>' +
+      '<span class="pub-journal ru">' + esc(p.journal) + '</span>' +
+      (p.pages ? '<span class="pub-pages">С. ' + esc(p.pages) + '</span>' : '<span class="pub-pages nopage">页码待定</span>') +
+    '</div>' +
+    '<div class="pub-gost ru">' + esc(p.gost) + '</div>' +
+    '<div class="pub-sub">作者：' + esc(p.authors.join('; ')) + ' · 团队成员：' + p.team.map(esc).join('、') +
+      (p.volume ? ' · Т. ' + esc(p.volume) : '') + (p.issue ? ' · № ' + esc(p.issue) : '') +
+      (p.doi ? ' · DOI: ' + esc(p.doi) : '') + '</div>' +
+    '<div class="pub-foot">' +
+      '<button class="btn sm" data-copy-pub="' + esc(p.id) + '">复制 ГОСТ</button>' +
+      (jid ? '<button class="btn sm" data-open-journal="' + esc(jid) + '">在期刊中查看 →</button>' : '') +
+      '<span class="pub-src" title="' + esc(ev.join('；')) + '">证书：' + esc(ev[0] || '—') + (ev.length > 1 ? ' 等 ' + ev.length + ' 份' : '') + '</span>' +
+    '</div>' +
+  '</article>';
+}
+function cardHTML(j, i){
+  var s = j._sc, lv = diffLevel(s.score);
+  var m = marks[j.id];
+  var cls = m && m.status === 'pub' ? 'mark-pub' : m && m.status === 'col' ? 'mark-col' : m && m.status === 'target' ? 'mark-target' : '';
+  var sl = searchLinks(j);
+  var siteA = j.site ? '<a class="btn sm" href="' + esc(j.site) + '" target="_blank" rel="noopener">官网 ↗</a>'
+                     : '<a class="btn sm" href="' + esc(sl.yandex) + '" target="_blank" rel="noopener">搜索官网 ↗</a>';
+  var guideA = j.guide ? '<a class="btn sm" href="' + esc(j.guide) + '" target="_blank" rel="noopener">投稿须知 ↗</a>' : '';
+  var elibA = j.elibId ? '<a class="btn sm" href="' + esc(j.elibUrl || ('https:\/\/elibrary.ru/title_about_new.asp?id=' + j.elibId)) + '" target="_blank" rel="noopener">eLibrary ↗</a>' : '';
+  var freqTxt = j.freq ? j.freq + ' 期/年' : '未核实';
+  var lenTxt = j.lenNote ? brief(j.lenNote, 30) : '未核实';
+  var founderTxt = j.founder ? brief(j.founder, 28) : (j.founded ? '创办于 ' + j.founded : '未核实');
+  var meta = '<span' + (j.issn ? '' : ' title="eLibrary 目录与期刊详情页均未标注 ISSN，Crossref / OpenAlex / DOAJ / Белый список / Wikidata 也无匹配"') + '>ISSN ' + esc(j.issn || '未查到') + '</span>';
+  if(j.founded) meta += '<span>创办 ' + esc(String(j.founded)) + '</span>';
+  if(j.freq) meta += '<span>' + esc(String(j.freq)) + ' 期/年</span>';
+  if(j.elibId) meta += '<span>eLibrary：' + esc(String(j.issues || 0)) + ' 期 / ' + esc(String(j.articles || 0)) + ' 篇 · 被引 ' + esc(String(j.cites || 0)) + '</span>';
+  if(j.publisher) meta += '<span title="' + esc(j.publisher) + '">出版：' + esc(brief(j.publisher, 34)) + '</span>';
+  if(j.email) meta += '<span>' + esc(j.email) + '</span>';
+  var facts = (j.fee || j.freq || j.founder || j.lenNote || j.peerNote)
+    ? '<div class="facts">' +
+        fact('发表费用', fmtFee(j), j.feeNote || '') +
+        fact('篇幅要求', lenTxt, j.lenNote || '') +
+        fact('创办 / 机构', founderTxt, j.founder || '') +
+        fact('审稿', brief(j.peerNote || '', 26), j.peerNote || '') +
+      '</div>'
+    : '<div class="unknown-line">投稿细则（费用 / 周期 / 篇幅 / 审稿）未核实 — 见官网或「详情与评分」</div>';
+  return '<article class="card ' + cls + '" data-id="' + esc(j.id) + '">' +
+    '<div class="c-head">' +
+      '<div class="rank">#' + (i + 1) + '</div>' +
+      '<div class="c-title">' +
+        '<h3 class="ru" title="' + esc(j.title) + '">' + esc(shortTitle(j.title)) + '</h3>' +
+        '<div class="meta">' + meta + '</div>' +
+      '</div>' +
+      '<div class="diff d' + lv + '" title="难度分 ' + esc(String(s.score)) + ' / 100 · ' + esc(DIFF_DESC[lv]) + ' · ' + esc(confLabel(s.conf)) + '"><div class="num">' + Math.round(s.score) + '</div><div class="lab">' + DIFF_LABEL[lv] + '</div></div>' +
+    '</div>' +
+    '<div class="badges">' + badgeRow(j) + '</div>' +
+    facts +
+    pubMiniHTML(j) +
+    (j.note ? '<div class="notes">' + esc(brief(j.note, 120)) + '</div>' : '') +
+    '<div class="c-foot">' +
+      '<div class="links">' + siteA + guideA + elibA + '<button class="btn sm" data-act="detail">详情与评分</button></div>' +
+      '<div class="sp"></div>' +
+      '<span class="conf">' + esc(confLabel(s.conf)) + '</span>' +
+      '<select class="status-sel" data-act="status" title="标记我的投稿状态">' +
+        '<option value="">未标记</option>' +
+        '<option value="target"' + (m && m.status === 'target' ? ' selected' : '') + '>想投</option>' +
+        '<option value="pub"' + (m && m.status === 'pub' ? ' selected' : '') + '>已发表</option>' +
+        '<option value="col"' + (m && m.status === 'col' ? ' selected' : '') + '>合作过</option>' +
+      '</select>' +
+    '</div>' +
+  '</article>';
+}
+function tableHTML(list, kind){
+  var rows = list.map(function(j, i){
+    var s = j._sc, lv = diffLevel(s.score), m = marks[j.id];
+    var idx = [j.wos && 'WoS', j.scopus && 'Scopus', j.rsci && 'RSCI', j.cpx && 'EI', j.erih && 'ERIH', j.doaj && 'DOAJ'].filter(Boolean).join(', ');
+    var stTxt = (m && m.status === 'pub' ? '已发表' : m && m.status === 'col' ? '合作过' : m && m.status === 'target' ? '想投' : '');
+    var diffCell = '<td class="num"><span class="b d' + lv + '">' + Math.round(s.score) + ' ' + DIFF_LABEL[lv] + '</span></td>';
+    if(kind === 'rinc'){
+      return '<tr data-id="' + esc(j.id) + '">' +
+        '<td class="num">' + (i + 1) + '</td>' +
+        '<td><div class="t ru" title="' + esc(j.title) + '">' + esc(shortTitle(j.title)) + '</div><div class="s">ISSN ' + esc(j.issn || '—') + (j.publisher ? ' · ' + esc(brief(j.publisher, 44)) : '') + (j.site ? ' · <a href="' + esc(j.site) + '" target="_blank" rel="noopener">官网 ↗</a>' : '') + '</div></td>' +
+        '<td class="s">' + esc((j.rubrics || []).map(rubZh).join('、') || '—') + '</td>' +
+        '<td>' + (j.inVak ? esc(j.cat || '未列明') : '—') + (j.wlEff != null ? ' / 白名单 ' + esc(String(j.wlEff)) : '') + '</td>' +
+        '<td class="s">' + esc(idx || '—') + '</td>' +
+        '<td class="num">' + esc(String(j.articles || 0)) + ' 篇 / 被引 ' + esc(String(j.cites || 0)) + '</td>' +
+        '<td>' + esc(fmtFee(j)) + '</td>' +
+        diffCell +
+        '<td>' + stTxt + '</td>' +
+      '</tr>';
+    }
+    return '<tr data-id="' + esc(j.id) + '">' +
+      '<td class="num">' + (i + 1) + '</td>' +
+      '<td><div class="t ru" title="' + esc(j.title) + '">' + esc(shortTitle(j.title)) + '</div><div class="s">ISSN ' + esc(j.issn || '—') + (j.site ? ' · <a href="' + esc(j.site) + '" target="_blank" rel="noopener">官网 ↗</a>' : '') + '</div></td>' +
+      '<td>' + (j.cat ? esc(j.cat) : '—') + '</td>' +
+      '<td>' + (j.wlEff != null ? esc(String(j.wlEff)) + ' 级' : '—') + '</td>' +
+      '<td class="s">' + esc(idx || '—') + '</td>' +
+      '<td>' + esc(fmtFee(j)) + '</td>' +
+      '<td class="num">' + (j.freq ? esc(String(j.freq)) + '/年' : '—') + '</td>' +
+      diffCell +
+      '<td>' + stTxt + '</td>' +
+    '</tr>';
+  }).join('');
+  var head = kind === 'rinc'
+    ? '<th>#</th><th>刊名 / ISSN / 出版社</th><th>eLibrary 分类</th><th>ВАК / 白名单</th><th>其他索引</th><th>РИНЦ 发文 / 被引</th><th>费用</th><th>难度</th><th>我的状态</th>'
+    : '<th>#</th><th>刊名 / ISSN</th><th>ВАК</th><th>白名单</th><th>其他索引</th><th>费用</th><th>频次</th><th>难度</th><th>我的状态</th>';
+  return '<table class="tbl"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+/* ================= chips ================= */
+function chipsHTML(kind){
+  var st = S[kind], out = [];
+  if(st.q) out.push(['q', '关键词：' + st.q]);
+  if(st.group){
+    var gm = (DATA.groups || []).filter(function(g){ return g.k === st.group; })[0];
+    out.push(['group', (gm ? st.group + ' ' + gm.zh : st.group)]);
+  }
+  st.codes.forEach(function(c){ out.push(['code:' + c, c + ' ' + codeLabel(c)]); });
+  if(st.cats) st.cats.forEach(function(c){ out.push(['cat:' + c, 'ВАК ' + c]); });
+  if(st.wl) out.push(['wl', '白名单 ' + (st.wl === 'none' ? '未列入' : st.wl + ' 级')]);
+  if(st.idx) st.idx.forEach(function(k){ out.push(['idx:' + k, k.toUpperCase()]); });
+  if(st.rubric) out.push(['rubric', '学科分类：' + rubZh(st.rubric)]);
+  if(st.only2025) out.push(['only2025', '仅 2025 新收录组']);
+  if(st.fee) out.push(['fee', '费用：' + (st.fee === 'free' ? '免费' : st.fee === 'paid' ? '收费' : '未核实')]);
+  if(st.freq) out.push(['freq', '频次：' + ({10:'≥10 期/年', 6:'6–9 期/年', 4:'4–5 期/年', 3:'≤3 期/年', none:'未核实'}[st.freq])]);
+  if(st.hidePub) out.push(['hidePub', '隐藏已发表']);
+  if(st.hideCol) out.push(['hideCol', '隐藏合作过']);
+  if(st.onlyUnmarked) out.push(['onlyUnmarked', '仅未标记']);
+  if(st.onlySeeded) out.push(['onlySeeded', '仅已核实']);
+  if(st.onlyTeam) out.push(['onlyTeam', '仅团队发表']);
+  if(!out.length) return '';
+  return out.map(function(p){ return '<span class="chip">' + esc(p[1]) + '<button data-chip="' + esc(p[0]) + '">×</button></span>'; }).join('');
+}
+
+/* ================= render lists ================= */
+function renderList(kind){
+  var st = S[kind];
+  var list = sortList(kind === 'vak' ? filterVak() : filterRinc(), st.sort);
+  var total = kind === 'vak' ? DATA.journals.length : DATA.rinc.length;
+  var sel = $('#sort-' + kind);
+  var sortTxt = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '';
+  var res = $('#res-' + kind);
+  if(res) setHTML(res, '匹配 <b>' + list.length + '</b> / ' + total + ' 本 · 按「' + esc(sortTxt) + '」');
+  var chips = $('#chips-' + kind);
+  if(chips) setHTML(chips, chipsHTML(kind));
+  var box = $('#list-' + kind), more = $('#more-' + kind);
+  if(!box) return;
+  if(!list.length){
+    setHTML(box, '<div class="empty"><b>没有符合条件的期刊</b>放宽筛选条件，或点击左侧「重置筛选」。</div>');
+    if(more) setHTML(more, '');
+    return;
+  }
+  var show = list.slice(0, st.limit);
+  setHTML(box, st.view === 'table' ? tableHTML(show, kind) : show.map(function(j, i){ return cardHTML(j, i); }).join(''));
+  var rest = list.length - show.length;
+  if(more){
+    setHTML(more, rest > 0
+      ? '<button class="btn" data-more="' + kind + '">显示更多（剩余 ' + rest + ' 条，每次 +' + PAGE + '）</button>'
+      : (list.length > PAGE ? '<span class="conf">已显示全部 ' + list.length + ' 条</span>' : ''));
+  }
+}
+function renderVak(){ renderList('vak'); }
+function renderRinc(){
+  var note = $('#rinc-note');
+  if(note){
+    var M = DATA.meta || {};
+    var nv = DATA.rinc.filter(function(j){ return j.inVak; }).length;
+    var ni = DATA.rinc.filter(function(j){ return j.issn; }).length;
+    var nr = DATA.rinc.filter(function(j){ return (j.rubrics || []).length; }).length;
+    var n25 = DATA.rinc.filter(function(j){ return j.new2025; }).length;
+    setHTML(note, '本模块收录 eLIBRARY.RU「Каталог журналов」中标注 <b>индексируется в РИНЦ</b> 的全部 <b>' + fmtN(DATA.rinc.length) + '</b> 种期刊（titles.asp，筛选 risc=0，按刊名排序逐页抓取，每页 100 条，共 ' + Math.ceil(DATA.rinc.length / 100) + ' 页；抓取日期 2026-12-23）。其中 <b>' + fmtN(nv) + '</b> 种同时在 ВАК 名册（已合并 ВАК 类别、专业代码与索引），<b>' + fmtN(ni) + '</b> 种已有 ISSN（经 ВАК / РЦНИ 刊名匹配），<b>' + fmtN(nr) + '</b> 种带 eLibrary 学科分类，<b>' + fmtN(n25) + '</b> 种属于 2025 年起新收录组（参考组 50，标「2025 新收录」）。eLibrary 期刊详情页对未登录 IP 限制，费用、投稿细则等字段仍未逐刊核实——未知字段显示「未核实」，不伪造数据。点击卡片上的「eLibrary ↗」可查看该刊页面。');
+  }
+  renderList('rinc');
+}
+function rerender(kind){
+  S[kind].limit = PAGE;
+  if(kind === 'vak') renderVak(); else renderRinc();
+}
+
+/* ================= modal ================= */
+var modalCtx = null;
+function linkHTML(u){ return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a>'; }
+function openDetail(id, kind){
+  var j = null;
+  if(kind === 'rinc' || String(id).indexOf('rinc:') === 0){
+    DATA.rinc.forEach(function(x){ if(x.id === id) j = x; });
+  } else {
+    DATA.journals.forEach(function(x){ if(x.id === id) j = x; });
+  }
+  if(!j) return;
+  var s = j._sc || scoreJournal(j);
+  var lv = diffLevel(s.score);
+  var m = marks[j.id];
+  var sl = searchLinks(j);
+  var specs = (j.specs || []).map(function(c){
+    return '<li><b>' + esc(c) + '</b> ' + esc(codeLabel(c)) + ' <span style="color:#8b95a1" class="ru">' + esc(codeTitle(c)) + '</span></li>';
+  }).join('') || '<li>—</li>';
+  var bars = s.comps.map(function(c){
+    var pct = Math.round(c.val * 100);
+    return '<div class="bar-row' + (c.known ? '' : ' skip') + '"><div>' + esc(c.label) + ' <span style="color:#8b95a1">×' + c.w + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="val">' + c.contrib.toFixed(1) + ' 分 · ' + esc(c.txt) + (c.known ? '' : '（中性 0.5）') + '</div></div>';
+  }).join('');
+  var catText = j.cat || (j.listStatus === 'auto' ? '名册外·自动认定（WoS/Scopus）' : (j.listStatus === 'rinc' && !j.inVak ? '—（未匹配到 ВАК 名册）' : '名册内，分级表未列类别'));
+  var wlText = j.wlEff != null ? j.wlEff + ' 级' + (j.wlYear ? '（' + j.wlYear + '）' : '') : (j.listStatus === 'rinc' && !j.inVak ? '—（未匹配到 РЦНИ 白名单）' : '未列入');
+  var idxRows = [
+    ['ВАК 类别（Перечень ВАК）', catText, j.cat ? true : null],
+    ['Белый список / ЕГПНИ（РЦНИ）', wlText, j.wlEff != null],
+    ['Web of Science Core Collection', j.wos ? '是' : '否', j.wos],
+    ['Scopus', j.scopus ? '是' : '否', j.scopus],
+    ['RSCI（РИНЦ 核心 / WoS）', j.rsci ? '是' : '否', j.rsci],
+    ['ERIH PLUS', j.erih ? '是' : '否', j.erih],
+    ['DOAJ', j.doaj ? '是' : '否', j.doaj],
+    ['EI / Compendex', j.cpx ? '是' : '否', j.cpx],
+    ['РИНЦ（eLIBRARY.RU）', j.elibId ? '是（eLibrary 目录·индексируется в РИНЦ' + (j.new2025 ? '；2025 年新收录组' : '') + '）' : (j.rsci ? '核心库（RSCI）' : '未单独核实'), j.elibId ? true : null]
+  ].map(function(r){
+    return '<tr><td>' + esc(r[0]) + '</td><td class="' + (r[2] === true ? 'yes' : r[2] === false ? 'no' : '') + '">' + esc(r[1]) + '</td></tr>';
+  }).join('');
+  var srcs = (j.src || []).map(function(u){ return '<li>' + linkHTML(u) + '</li>'; }).join('');
+  var meta = [
+    ['ISSN', j.issn ? esc(j.issn) + (j.issnSrc ? ' <span style="color:var(--muted);font-size:11.5px">· 据 ' + esc(ISSN_SRC_NAME[j.issnSrc] || j.issnSrc) + ' 补全</span>' : (j.elibId ? '' : '')) : (j.elibId ? '未查到 <span style="color:var(--muted);font-size:11.5px">· eLibrary 目录及详情页均未标注 ISSN，公共登记库亦无匹配</span>' : '未查到 <span style="color:var(--muted);font-size:11.5px">· eLibrary 未标注，公共登记库无匹配</span>')],
+    ['创办年份', esc(j.founded || '未核实')],
+    ['创办 / 出版机构', esc(j.founder || '未核实')],
+    ['出版频次', j.freq ? esc(j.freq) + ' 期/年' : '未核实'],
+    ['篇幅要求', esc(j.lenNote || '未核实')],
+    ['作者资格要求', esc(j.authNote || '未核实')],
+    ['发表费用', j.fee === 'free' ? '免费' : j.fee === 'paid' ? '收费' : '未核实'],
+    ['费用说明', esc(j.feeNote || '未核实')],
+    ['评审方式 / 周期', esc(j.peerNote || '未核实')],
+    ['编辑部邮箱', esc(j.email || '未核实')],
+    ['官网', j.site ? linkHTML(j.site) : '未核实'],
+    ['投稿须知', j.guide ? linkHTML(j.guide) : '未核实'],
+    ['出版机构（eLibrary 著录）', esc(j.publisher || j.founder || '未核实')],
+    ['eLibrary 学科分类', (j.rubrics || []).length ? esc((j.rubrics || []).map(function(c){ return rubZh(c) + '（' + rubName(c) + '）'; }).join('；')) : '未分类'],
+    ['eLibrary 页面', j.elibUrl ? linkHTML(j.elibUrl) : '—'],
+    ['eLibrary 期数 / 文章数 / 被引', j.elibId ? esc(String(j.issues || 0)) + ' 期 / ' + esc(String(j.articles || 0)) + ' 篇 / 被引 ' + esc(String(j.cites || 0)) + ' 次' : '—'],
+    ['РИНЦ 收录批次', j.elibId ? (j.new2025 ? '2025 年起新收录组（参考组 50）' + (j.elibDate ? '；列表日期 ' + esc(j.elibDate) : '') : 'РИНЦ 目录收录（不在 2025 新收录组）') : '—'],
+    ['数据核实日期', esc(j.verified || '未逐项核实（索引字段来自 РЦНИ，日期 2026-12）')]
+  ].map(function(p){ return '<dt>' + esc(p[0]) + '</dt><dd>' + p[1] + '</dd>'; }).join('');
+
+  var pubs = PUBS_BY[j.id] || [];
+  var pubsHTML = pubs.length
+    ? '<h4>团队在该刊的发表（ГОСТ）— ' + pubs.length + ' 篇</h4>' +
+      '<div class="pub-note">按上传的发表证书与已出刊 PDF 核对；点击「复制 ГОСТ」可直接粘贴到参考文献 / 申报材料。</div>' +
+      pubs.map(pubModalHTML).join('')
+    : '';
+  var sub = 'ISSN ' + esc(j.issn || '—');
+  if(j.listStatus === 'auto') sub += ' · 名册外（WoS/Scopus 自动认定）';
+  if(j.listStatus === 'rinc') sub += (j.inVak ? ' · РИНЦ 收录 · 同时在 ВАК 名册' : ' · РИНЦ 收录') + (j.new2025 ? ' · 2025 年新收录组' : '');
+  setHTML($('#m-inner'), '<div class="m-head">' +
+      '<h2 class="ru">' + esc(j.title) + '</h2>' +
+      '<div class="sub">' + sub + '</div>' +
+      '<div class="badges" style="margin-top:8px">' + badgeRow(j) + '</div>' +
+    '</div>' +
+    '<div class="m-body">' +
+      '<div class="score-head">' +
+        '<div class="diff d' + lv + '" style="min-width:74px"><div class="num" style="font-size:26px">' + Math.round(s.score) + '</div><div class="lab">' + DIFF_LABEL[lv] + '</div></div>' +
+        '<div><div class="lab"><b>投稿难度 ' + esc(String(s.score)) + ' / 100</b> · ' + esc(DIFF_DESC[lv]) + '</div>' +
+          '<div class="conf">完整度 ' + s.conf + '%（' + esc(confLabel(s.conf)) + '）：' + (s.comps.filter(function(c){ return !c.known; }).length
+            ? '未核实字段 ' + s.comps.filter(function(c){ return !c.known; }).map(function(c){ return ({cat:'ВАК 类别', wl:'白名单', fee:'费用', freq:'频次'}[c.key] || '收录'); }).join('、') + ' 按中性 0.5 计入 · 详见「方法与数据说明」'
+            : '全部字段可得') + '</div></div>' +
+      '</div>' +
+      '<h4>评分构成</h4>' + bars +
+      '<h4>基础投稿信息</h4>' +
+      '<dl class="kv">' + meta + '</dl>' +
+      '<h4>索引与收录</h4>' +
+      '<table class="idx-table"><tr><th>索引</th><th>状态</th></tr>' + idxRows + '</table>' +
+      '<h4>可投专业代码（ВАК）</h4>' +
+      '<ul style="margin:4px 0;padding-left:20px;font-size:13.5px">' + specs + '</ul>' +
+      (j.note ? '<h4>备注</h4><p style="margin:4px 0;color:var(--ink2)">' + esc(j.note) + '</p>' : '') +
+      (srcs ? '<h4>来源链接</h4><ul class="src-list">' + srcs + '</ul>' : '') +
+      (!j.site ? '<p style="font-size:12.5px;color:var(--muted)">未自动获取到官网，可点击：<a href="' + esc(sl.yandex) + '" target="_blank" rel="noopener">Яндекс 搜索官网</a> · <a href="' + esc(sl.elib) + '" target="_blank" rel="noopener">eLIBRARY 搜索</a></p>' : '') +
+      pubsHTML +
+      '<h4>我的记录（团队共享）</h4>' +
+      '<div class="m-actions" style="border-top:0;margin-top:4px;padding-top:0">' +
+        '<button class="btn sm' + (m && m.status === 'target' ? ' pri' : '') + '" data-mstatus="target">想投</button>' +
+        '<button class="btn sm' + (m && m.status === 'pub' ? ' pri' : '') + '" data-mstatus="pub">已发表</button>' +
+        '<button class="btn sm' + (m && m.status === 'col' ? ' pri' : '') + '" data-mstatus="col">合作过</button>' +
+        '<button class="btn sm' + (!m ? ' pri' : '') + '" data-mstatus="">清除标记</button>' +
+      '</div>' +
+      '<div style="margin-top:8px"><textarea id="m-note" rows="2" placeholder="备注：投稿时间、审稿意见、编辑联系方式…">' + esc(m && m.note || '') + '</textarea></div>' +
+      '<div class="foot-note">难度分是启发式排序（详见「方法与数据说明」），不是官方录取率。</div>' +
+    '</div>');
+  modalCtx = {id:j.id, kind:kind || (j.listStatus === 'rinc' ? 'rinc' : 'vak')};
+  $('#mask').classList.add('on');
+}
+function closeModal(){ $('#mask').classList.remove('on'); modalCtx = null; }
+
+/* ================= marks ops ================= */
+function findJournal(id){
+  var out = null;
+  DATA.journals.forEach(function(j){ if(j.id === id) out = j; });
+  if(!out) DATA.rinc.forEach(function(j){ if(j.id === id) out = j; });
+  return out;
+}
+function setMark(id, status, note){
+  var j = findJournal(id);
+  if(!status){ delete marks[id]; }
+  else {
+    var cur = marks[id] || {};
+    marks[id] = {status:status, note:(note !== undefined ? note : (cur.note || '')), updated:today(),
+      title:j ? shortTitle(j.title) : cur.title, issn:j ? j.issn : cur.issn};
+  }
+  if(note !== undefined && marks[id]) marks[id].note = note;
+  refreshAll();
+  persist(id);
+}
+function setNote(id, note){
+  if(!marks[id]) return;
+  marks[id].note = note; marks[id].updated = today();
+  persist(id);
+}
+function refreshAll(){
+  renderVak(); renderRinc(); renderLog(); renderHeader();
+  if(modalCtx){
+    var m = marks[modalCtx.id];
+    $$('#m-inner [data-mstatus]').forEach(function(b){
+      b.classList.toggle('pri', (b.getAttribute('data-mstatus') || '') === ((m && m.status) || ''));
+    });
+  }
+}
+
+/* ================= log tab ================= */
+function renderLog(){
+  var ids = Object.keys(marks);
+  var cnt = $('#cnt-log');
+  if(cnt) cnt.textContent = ids.length ? ids.length : '';
+  var box = $('#log-table');
+  if(!box) return;
+  if(dbError && !dbLoaded && db && ids.length === 0){
+    setHTML(box, '<div class="empty"><b>共享记录加载失败</b>' + esc(dbError) + '——请刷新页面重试。</div>');
+    return;
+  }
+  if(!ids.length){
+    setHTML(box, '<div class="empty"><b>还没有投稿记录</b>在 ВАК / РИНЦ 期刊卡片右上角选择「想投 / 已发表 / 合作过」，即可在此汇总。</div>');
+    return;
+  }
+  var map = {};
+  DATA.journals.concat(DATA.rinc).forEach(function(j){ map[j.id] = j; });
+  var rows = ids.map(function(id){
+    var m = marks[id]; var j = map[id];
+    var title = j ? shortTitle(j.title) : (m.title || ('(已不在当前数据集) ' + id));
+    return '<tr data-id="' + esc(id) + '">' +
+      '<td><div class="t ru">' + esc(title) + '</div><div class="s">ISSN ' + esc(j ? (j.issn || '—') : (m.issn || '—')) + '</div></td>' +
+      '<td>' + (m.status === 'pub' ? '已发表' : m.status === 'col' ? '合作过' : '想投') + '</td>' +
+      '<td><input type="text" data-log-note="' + esc(id) + '" value="' + esc(m.note || '') + '" placeholder="备注"></td>' +
+      '<td class="s">' + esc(m.updated || '') + '</td>' +
+      '<td><button class="btn sm" data-log-del="' + esc(id) + '">删除</button></td>' +
+    '</tr>';
+  }).join('');
+  setHTML(box, '<table class="tbl log-tbl"><thead><tr><th>期刊</th><th>状态</th><th style="width:36%">备注</th><th>更新</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>');
+}
+
+/* ================= team publications tab ================= */
+function copyText(txt, okMsg){
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(okMsg || '已复制');
+    }catch(err){ toast('复制失败：' + err.message); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg || '已复制'); }, fallback);
+  } else fallback();
+}
+function openPubJournal(id){
+  var kind = String(id).indexOf('rinc:') === 0 ? 'rinc' : 'vak';
+  closeModal();
+  var tab = $('nav.tabs button[data-tab="' + kind + '"]');
+  if(tab) tab.click();
+  openDetail(id, kind);
+}
+function filteredPubs(){
+  var q = PS.q.toLowerCase();
+  return PUBS.filter(function(p){
+    if(PS.member && p.team.indexOf(PS.member) === -1) return false;
+    if(PS.status && p.status !== PS.status) return false;
+    if(q){
+      var hay = [p.title, p.journal, p.gost, p.doi || '', p.authors.join(' '), p.team.join(' '), String(p.year)].join(' ').toLowerCase();
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }).sort(function(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? -1 : 1); });
+}
+function renderPubs(){
+  var box = $('#pubs-list'); if(!box) return;
+  var list = filteredPubs();
+  var res = $('#pubs-res');
+  if(res) setHTML(res, '共 <b>' + PUBS.length + '</b> 篇（已出刊 ' + PUBS.filter(function(p){ return p.status === 'published'; }).length + ' · 已录用 ' + PUBS.filter(function(p){ return p.status === 'accepted'; }).length + '）· 当前匹配 <b>' + list.length + '</b> 篇');
+  if(!list.length){ setHTML(box, '<div class="empty"><b>没有匹配的发表</b>调整检索或筛选条件。</div>'); return; }
+  setHTML(box, list.map(pubItemHTML).join(''));
+}
+
+function initPubsFilters(){
+  var sel = $('#pubs-member');
+  if(sel){
+    var team = (DATA.pubs && DATA.pubs.team) || [];
+    sel.innerHTML = '<option value="">全部团队成员</option>' + team.map(function(m){ return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
+  }
+  var q = $('#pubs-q'); if(q) q.addEventListener('input', function(){ PS.q = q.value.trim(); renderPubs(); });
+  if(sel) sel.addEventListener('change', function(){ PS.member = sel.value; renderPubs(); });
+  var st = $('#pubs-status'); if(st) st.addEventListener('change', function(){ PS.status = st.value; renderPubs(); });
+  var ca = $('#pubs-copy-all');
+  if(ca) ca.addEventListener('click', function(){
+    var l = filteredPubs();
+    copyText(l.map(function(p){ return p.gost; }).join('\n\n'), '已复制 ' + l.length + ' 条 ГОСТ');
+  });
+  var cv = $('#pubs-csv');
+  if(cv) cv.addEventListener('click', function(){
+    var head = ['gost', 'authors', 'title', 'journal', 'year', 'volume', 'issue', 'pages', 'doi', 'status', 'team', 'evidence'];
+    function c(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+    var lines = [head.join(',')];
+    filteredPubs().forEach(function(p){
+      lines.push([p.gost, p.authors.join('; '), p.title, p.journal, p.year, p.volume || '', p.issue || '', p.pages || '', p.doi || '', p.status === 'published' ? 'published' : 'accepted', p.team.join('; '), (p.evidence || []).join('; ')].map(c).join(','));
+    });
+    download('team_publications_gost.csv', lines.join('\n'));
+  });
+}
+
+/* ================= csv / download ================= */
+function download(name, text, type){
+  var blob = new Blob(['\ufeff' + text], {type:type || 'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+function csvList(kind, list){
+  var head = ['rank','title','issn','vak_category','white_list','white_list_year','wos','scopus','rsci','erih','doaj','ei','fee','freq_per_year','founded','founder','group','specs','difficulty','confidence','site','publisher','cites','rubrics','new2025','mark_status','note','elibrary_url'];
+  function c(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+  var lines = [head.join(',')];
+  list.forEach(function(j, i){
+    var m = marks[j.id] || {};
+    lines.push([i + 1, j.title, j.issn || '', j.cat || '', j.wlEff || '', j.wlYear || '', j.wos ? 'yes' : '', j.scopus ? 'yes' : '', j.rsci ? 'yes' : '', j.erih ? 'yes' : '', j.doaj ? 'yes' : '', j.cpx ? 'yes' : '', j.fee || '', j.freq || '', j.founded || '', j.founder || '', (j.groups || []).join(' '), (j.specs || []).join(' '), j._sc.score, j._sc.conf, j.site || '', j.publisher || '', j.cites || 0, (j.rubrics || []).map(rubZh).join(' '), j.new2025 ? 'yes' : '', m.status || '', m.note || '', j.elibUrl || ''].map(c).join(','));
+  });
+  download(kind === 'vak' ? 'vak_journals_filtered.csv' : 'rinc_journals_filtered.csv', lines.join('\n'));
+}
+
+/* ================= header & doc numbers ================= */
+function fmtN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function renderHeader(){
+  var J = DATA.journals;
+  var seeded = J.filter(function(j){ return j.verified; }).length;
+  var marked = Object.keys(marks).length;
+  var h = $('#hstats');
+  if(h){
+    setHTML(h, '<div class="hstat"><b>' + fmtN(J.length) + '</b><s>本库 ВАК 期刊</s></div>' +
+      '<div class="hstat"><b>' + fmtN(seeded) + '</b><s>已核实投稿细则</s></div>' +
+      '<div class="hstat"><b>' + fmtN(J.filter(function(j){ return j.site; }).length) + '</b><s>含官网链接</s></div>' +
+      '<div class="hstat"><b>' + fmtN(PUBS.length) + '</b><s>团队发表（ГОСТ）</s></div>' +
+      '<div class="hstat"><b>' + fmtN(marked) + '</b><s>团队投稿记录</s></div>');
+  }
+  var cv = $('#cnt-vak'); if(cv) cv.textContent = fmtN(J.length);
+  var cp = $('#cnt-pubs'); if(cp) cp.textContent = PUBS.length ? String(PUBS.length) : '';
+  var cr = $('#cnt-rinc'); if(cr) cr.textContent = fmtN(DATA.rinc.length);
+}
+function renderDocNumbers(){
+  var J = DATA.journals;
+  var site = J.filter(function(j){ return j.site; }).length;
+  var vals = {
+    n:fmtN(J.length),
+    verified:fmtN(J.filter(function(j){ return j.verified; }).length),
+    rcsi:fmtN((DATA.meta && DATA.meta.rcsiMatched) || '—'),
+    doaj:fmtN((DATA.meta && DATA.meta.doajMatched) || '—'),
+    site:fmtN(site),
+    sitepct:Math.round(site / J.length * 100) + '%',
+    rinc:fmtN(DATA.rinc.length),
+    rincvak:fmtN(DATA.rinc.filter(function(j){ return j.inVak; }).length),
+    rinciss:fmtN(DATA.rinc.filter(function(j){ return j.issn; }).length),
+    rincissfill:fmtN(DATA.rinc.filter(function(j){ return j.issnSrc && j.issnSrc !== 'elibrary'; }).length),
+    rincisselib:fmtN(DATA.rinc.filter(function(j){ return j.issnSrc === 'elibrary'; }).length),
+    rincissnok:fmtN((DATA.meta && DATA.meta.rincIssnElibNone) || 0),
+    rincisschecked:fmtN((DATA.meta && DATA.meta.rincIssnElibChecked) || 0),
+    rincissunchecked:fmtN(DATA.rinc.filter(function(j){ return !j.issn; }).length - ((DATA.meta && DATA.meta.rincIssnElibNone) || 0)),
+    rincissmiss:fmtN(DATA.rinc.filter(function(j){ return !j.issn; }).length),
+    rincrub:fmtN(DATA.rinc.filter(function(j){ return (j.rubrics || []).length; }).length),
+    rincnew:fmtN(DATA.rinc.filter(function(j){ return j.new2025; }).length),
+    pubs:fmtN(PUBS.length),
+    pubspub:fmtN(PUBS.filter(function(p){ return p.status === 'published'; }).length),
+    pubsacc:fmtN(PUBS.filter(function(p){ return p.status === 'accepted'; }).length)
+  };
+  $$('[data-doc]').forEach(function(el){
+    var k = el.getAttribute('data-doc');
+    if(vals[k] != null) el.textContent = vals[k];
+  });
+  var cov = [
+    [J.length, '本库 ВАК 期刊（全学科）'],
+    [J.filter(function(j){ return j.verified; }).length, '逐项核实过投稿信息'],
+    [site, '含官网链接'],
+    [J.filter(function(j){ return j.fee; }).length, '费用已明确（含 DOAJ）'],
+    [J.filter(function(j){ return j.freq; }).length, '周期已明确'],
+    [J.filter(function(j){ return j.wlEff != null; }).length, '有 Белый список 级别'],
+    [J.filter(function(j){ return j.wos || j.scopus; }).length, 'WoS 或 Scopus 收录'],
+    [DATA.rinc.length, 'РИНЦ 目录收录期刊（eLibrary，全量）'],
+    [DATA.rinc.filter(function(j){ return j.new2025; }).length, '其中 2025 年起新收录组'],
+    [DATA.rinc.filter(function(j){ return (j.rubrics || []).length; }).length, 'РИНЦ 期刊带 eLibrary 学科分类'],
+    [PUBS.length, '团队发表（ГОСТ 著录）']
+  ];
+  var covEl = $('#coverage');
+  if(covEl) setHTML(covEl, cov.map(function(p){ return '<div class="cov"><b>' + fmtN(p[0]) + '</b><span>' + esc(p[1]) + '</span></div>'; }).join(''));
+  var note = $('#coverage-note');
+  if(note) note.textContent = '数据版本：ВАК 名单 2026-11-02；РЦНИ 索引 2026-12-23；eLibrary 期刊目录 2026-12-23；构建日期 ' + ((DATA.meta && DATA.meta.built) || '');
+}
+
+/* ================= bind ================= */
+function bindSide(kind){
+  var side = $('#side-' + kind);
+  if(!side) return;
+  side.addEventListener('change', function(e){
+    var t = e.target, st = S[kind];
+    if(t.dataset.code){ t.checked ? st.codes.add(t.dataset.code) : st.codes.delete(t.dataset.code); }
+    else if(t.dataset.cat){ t.checked ? st.cats.add(t.dataset.cat) : st.cats.delete(t.dataset.cat); }
+    else if(t.dataset.idx){ t.checked ? st.idx.add(t.dataset.idx) : st.idx.delete(t.dataset.idx); }
+    else if(t.id === kind + '-group'){
+      st.group = t.value; st.codes.clear();
+      setHTML(side, sideHTML(kind));
+    }
+    else if(t.id === 'wl-sel'){ st.wl = t.value; }
+    else if(t.id === kind + '-fee'){ st.fee = t.value; }
+    else if(t.id === kind + '-freq'){ st.freq = t.value; }
+    else if(t.id === kind + '-hidePub'){ st.hidePub = t.checked; }
+    else if(t.id === kind + '-hideCol'){ st.hideCol = t.checked; }
+    else if(t.id === 'vak-onlyUnmarked'){ st.onlyUnmarked = t.checked; }
+    else if(t.id === 'vak-onlySeeded'){ st.onlySeeded = t.checked; }
+    else if(t.id === kind + '-onlyTeam'){ st.onlyTeam = t.checked; }
+    else if(t.id === 'rinc-rubric'){ st.rubric = t.value; }
+    else if(t.id === 'rinc-only2025'){ st.only2025 = t.checked; }
+    else return;
+    rerender(kind);
+  });
+  side.addEventListener('input', function(e){
+    if(e.target.id === kind + '-q'){ S[kind].q = e.target.value.trim(); rerender(kind); }
+  });
+  side.addEventListener('click', function(e){
+    var act = e.target.dataset ? e.target.dataset.act : '';
+    if(act === 'clearcodes'){ S[kind].codes.clear(); setHTML(side, sideHTML(kind)); rerender(kind); }
+    if(act === 'reset'){
+      if(kind === 'vak'){
+        Object.assign(S.vak, {q:'', group:'', codes:new Set(), cats:new Set(), wl:'', idx:new Set(), fee:'', freq:'', hidePub:false, hideCol:false, onlyUnmarked:false, onlySeeded:false, onlyTeam:false});
+      } else {
+        Object.assign(S.rinc, {q:'', group:'', codes:new Set(), rubric:'', idx:new Set(), only2025:false, fee:'', freq:'', hidePub:false, hideCol:false, onlyTeam:false});
+      }
+      setHTML(side, sideHTML(kind));
+      rerender(kind);
+    }
+  });
+}
+function bindList(kind){
+  var box = $('#list-' + kind);
+  if(!box) return;
+  box.addEventListener('click', function(e){
+    var card = e.target.closest('.card, tr');
+    if(!card) return;
+    var id = card.getAttribute('data-id');
+    var actBtn = e.target.closest('[data-act]');
+    if(actBtn){
+      if(actBtn.getAttribute('data-act') === 'detail'){ openDetail(id, kind); return; }
+    }
+    if(e.target.closest('a,select,button,input,textarea,label')) return;
+    openDetail(id, kind);
+  });
+  box.addEventListener('change', function(e){
+    if(e.target.dataset && e.target.dataset.act === 'status'){
+      var card = e.target.closest('.card');
+      if(card) setMark(card.getAttribute('data-id'), e.target.value);
+    }
+  });
+}
+function bindChips(kind){
+  var el = $('#chips-' + kind);
+  if(!el) return;
+  el.addEventListener('click', function(e){
+    var b = e.target.closest('[data-chip]'); if(!b) return;
+    var k = b.getAttribute('data-chip'), st = S[kind];
+    if(k === 'q'){ st.q = ''; }
+    else if(k === 'group'){ st.group = ''; }
+    else if(k.indexOf('code:') === 0){ st.codes.delete(k.slice(5)); }
+    else if(k.indexOf('cat:') === 0){ st.cats.delete(k.slice(4)); }
+    else if(k === 'wl'){ st.wl = ''; }
+    else if(k.indexOf('idx:') === 0){ st.idx.delete(k.slice(4)); }
+    else if(k === 'fee'){ st.fee = ''; }
+    else if(k === 'freq'){ st.freq = ''; }
+    else if(k === 'hidePub'){ st.hidePub = false; }
+    else if(k === 'hideCol'){ st.hideCol = false; }
+    else if(k === 'onlyUnmarked'){ st.onlyUnmarked = false; }
+    else if(k === 'onlySeeded'){ st.onlySeeded = false; }
+    else if(k === 'onlyTeam'){ st.onlyTeam = false; }
+    else if(k === 'rubric'){ st.rubric = ''; }
+    else if(k === 'only2025'){ st.only2025 = false; }
+    var side = $('#side-' + kind);
+    if(side) setHTML(side, sideHTML(kind));
+    rerender(kind);
+  });
+}
+function bindMore(kind){
+  var el = $('#more-' + kind);
+  if(!el) return;
+  el.addEventListener('click', function(e){
+    var b = e.target.closest('[data-more]'); if(!b) return;
+    S[kind].limit += PAGE;
+    renderList(kind);
+  });
+}
+
+/* ================= init ================= */
+function init(){
+  setHTML($('#side-vak'), sideHTML('vak'));
+  setHTML($('#side-rinc'), sideHTML('rinc'));
+  bindSide('vak'); bindSide('rinc');
+  bindList('vak'); bindList('rinc');
+  bindChips('vak'); bindChips('rinc');
+  bindMore('vak'); bindMore('rinc');
+
+  $('#tabs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tab]'); if(!b) return;
+    $$('#tabs button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    $$('.tab-pane').forEach(function(p){ p.classList.toggle('on', p.id === 'tab-' + b.getAttribute('data-tab')); });
+    if(b.getAttribute('data-tab') === 'log') renderLog();
+    if(b.getAttribute('data-tab') === 'pubs') renderPubs();
+    window.scrollTo({top:0});
+  });
+
+  $('#sort-vak').addEventListener('change', function(e){ S.vak.sort = e.target.value; rerender('vak'); });
+  $('#sort-rinc').addEventListener('change', function(e){ S.rinc.sort = e.target.value; rerender('rinc'); });
+  [['view-vak','vak'], ['view-rinc','rinc']].forEach(function(pair){
+    var seg = $('#' + pair[0]);
+    seg.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-v]'); if(!b) return;
+      S[pair[1]].view = b.getAttribute('data-v');
+      $$('#' + pair[0] + ' button').forEach(function(x){ x.classList.toggle('on', x === b); });
+      rerender(pair[1]);
+    });
+  });
+  $('#csv-vak').addEventListener('click', function(){ csvList('vak', sortList(filterVak(), S.vak.sort)); });
+  $('#csv-rinc').addEventListener('click', function(){ csvList('rinc', sortList(filterRinc(), S.rinc.sort)); });
+
+  $('#m-close').addEventListener('click', closeModal);
+  $('#mask').addEventListener('mousedown', function(e){ if(e.target.id === 'mask') closeModal(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
+  document.addEventListener('click', function(e){
+    var cp = e.target.closest('[data-copy-pub]');
+    if(cp){
+      var pid = cp.getAttribute('data-copy-pub');
+      var pub = null;
+      PUBS.forEach(function(x){ if(x.id === pid) pub = x; });
+      if(pub) copyText(pub.gost, '已复制 ГОСТ');
+      return;
+    }
+    var oj = e.target.closest('[data-open-journal]');
+    if(oj){ openPubJournal(oj.getAttribute('data-open-journal')); }
+  });
+  $('#m-inner').addEventListener('click', function(e){
+    var b = e.target.closest('[data-mstatus]'); if(!b || !modalCtx) return;
+    var note = $('#m-note') ? $('#m-note').value : '';
+    setMark(modalCtx.id, b.getAttribute('data-mstatus'), note);
+  });
+  $('#m-inner').addEventListener('change', function(e){
+    if(e.target.id === 'm-note' && modalCtx){ setNote(modalCtx.id, e.target.value); }
+  });
+
+  $('#log-table').addEventListener('click', function(e){
+    var b = e.target.closest('[data-log-del]'); if(!b) return;
+    var id = b.getAttribute('data-log-del');
+    delete marks[id]; refreshAll(); persist(id);
+  });
+  $('#log-table').addEventListener('change', function(e){
+    var id = e.target.getAttribute('data-log-note'); if(!id) return;
+    setNote(id, e.target.value); renderLog();
+  });
+  $('#log-export').addEventListener('click', function(){
+    download('journal-workbench-backup.json', JSON.stringify({marks:marks, exported:new Date().toISOString()}, null, 1), 'application/json');
+  });
+  $('#log-import-btn').addEventListener('click', function(){ $('#log-file').click(); });
+  $('#log-file').addEventListener('change', function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try{
+        var d = JSON.parse(rd.result);
+        if(d && d.marks && typeof d.marks === 'object'){
+          Object.keys(d.marks).forEach(function(id){
+            var v = d.marks[id]; if(!v || !v.status) return;
+            setMark(id, v.status, v.note || '');
+          });
+          toast('已导入备份记录');
+        } else { toast('文件中没有可导入的记录'); }
+      }catch(err){ toast('JSON 解析失败：' + err.message); }
+    };
+    rd.readAsText(f); e.target.value = '';
+  });
+  $('#log-clear').addEventListener('click', function(){
+    if(!confirm('确定清空全部团队投稿记录？（建议先导出备份）')) return;
+    var ids = Object.keys(marks);
+    ids.forEach(function(id){ delete marks[id]; });
+    refreshAll();
+    ids.forEach(function(id){ persist(id); });
+  });
+
+  renderHeader();
+  renderVak();
+  renderRinc();
+  renderLog();
+  initPubsFilters();
+  renderPubs();
+  renderDocNumbers();
+
+  if(db){
+    setDbStatus('共享记录加载中…');
+    loadMarksFromDB().then(function(){
+      setDbStatus('已连接团队共享表：所有人看到同一份投稿记录', 'ok');
+      var d = readDraft();
+      if(d && d.id && d.status){
+        if(marks[d.id]) clearDraft();
+        else { setMark(d.id, d.status, d.note || ''); clearDraft(); }
+      }
+    }).catch(function(err){
+      showDbError(err);
+    });
+    if(typeof db.onUpdated === 'function'){
+      var t = null;
+      db.onUpdated(function(payload){
+        var ids = (payload && payload.databaseIds) || [];
+        if(ids.indexOf(DB_ID) === -1) return;
+        if(t) clearTimeout(t);
+        t = setTimeout(function(){ reloadMarks(); }, 300);
+      });
+    }
+  } else {
+    loadLocalMarks();
+    setDbStatus('本机离线模式：未检测到共享数据服务，记录仅保存在当前浏览器', 'local');
+    refreshAll();
+  }
+}
+
+init();
+})();
+
+</script>
+
+</body>
+</html>
