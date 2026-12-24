@@ -399,7 +399,7 @@ img{max-width:100%;height:auto}
       <li><b>Web of Science</b>：取自 РЦНИ 字段 wos_cc（Web of Science Core Collection，含 ESCI）。</li>
       <li><b>Scopus</b>、<b>ERIH PLUS</b>、<b>DOAJ</b>、<b>RSCI（РИНЦ 核心 / Russian Science Citation Index on WoS）</b>：均取自 РЦНИ 同名布尔字段。RSCI 是 РИНЦ 的核心子集，不等同于 РИНЦ 收录。</li>
       <li><b>EI / Compendex</b>：取自 РЦНИ 字段 cpx，全学科库中可见于工程技术类期刊。</li>
-      <li><b>РИНЦ（eLIBRARY.RU）</b>：广义索引。本库 РИНЦ 模块收录 eLIBRARY.RU「Каталог журналов」中标注为 <b>индексируется в РИНЦ</b> 的全部 <b data-doc="rinc">6,199</b> 种期刊（2026-12-23 抓取）；该目录共 163,536 种（含大量国外出版物），本库只取 РИНЦ 收录子集。RSCI（核心集合）另有独立徽章，与 РИНЦ 收录不是一回事。</li>
+      <li><b>РИНЦ（eLIBRARY.RU）</b>：广义索引。本库 РИНЦ 模块收录 eLIBRARY.RU「Каталог журналов」中标注为 <b>индексируется в РИНЦ</b> 的全部 <b data-doc="rinc">6,199</b> 种期刊（2026-12-23 抓取）；该目录共 163,536 种（含大量国外出版物），本库只取 РИНЦ 收录子集。RSCI（核心集合）另有独立徽章，与 РИНЦ 收录不是一回事。本库已把 РИНЦ 收录单独区分：ВАК 模块「其他索引」新增「РИНЦ 收录」筛选（可筛出同时被 eLibrary РИНЦ 目录收录的 <b data-doc="vakrinc">—</b> 本 ВАК 期刊），РИНЦ 模块「其他索引」新增「РИНЦ（非 ВАК）」筛选（只看未匹配 ВАК 名册的 <b data-doc="rincnonvak">—</b> 本纯 РИНЦ 期刊）；ВАК 卡片徽章与详情也会标出「РИНЦ 收录」身份，РИНЦ 模块中匹配到 ВАК 的期刊同时显示「РИНЦ 收录」与「ВАК 类别」两个徽章。</li>
       <li><b>学科门类</b>：按 ВАК 专业代码前两位（如 5.9、1.3）自动归类，门类名取自该组专业名称括号中的科学领域；「专业代码」显示代码与专业名称（17 个语言学/教育学重点代码附中文译名）。</li>
     </ul>
     <p>注：按 ВАК 现行规则，被 Web of Science / Scopus 收录的俄罗斯期刊视为自动进入 Перечень，因此 <b>《Вопросы языкознания》不在 2026-11-02 名册正文中但按规则属于 ВАК 期刊</b>（本库已标注「名册外·自动认定」，类别需向编辑部核实）。</p>
@@ -485,6 +485,7 @@ if(!DATA || !DATA.journals){
   return;
 }
 var ISSN_SRC_NAME = {elibrary:'eLibrary 详情页', rcsi:'Белый список РЦНИ', vak:'ВАК 名册', crossref:'Crossref', openalex:'OpenAlex', doaj:'DOAJ', wikidata:'Wikidata'};
+var IDX_CHIP_NAME = {inRinc:'РИНЦ 收录', rincOnly:'РИНЦ（非 ВАК）', wos:'WoS', scopus:'Scopus', rsci:'RSCI', erih:'ERIH PLUS', doaj:'DOAJ', cpx:'EI'};
 
 /* ================= helpers ================= */
 function $(s, el){ return (el || document).querySelector(s); }
@@ -790,8 +791,8 @@ function sideHTML(kind){
       ['1', '2', '3', '4'].map(function(v){ return '<option value="' + v + '"' + (st.wl === v ? ' selected' : '') + '>' + v + ' 级' + (v === '1' ? '（最高）' : '') + '</option>'; }).join('') +
       '<option value="none"' + (st.wl === 'none' ? ' selected' : '') + '>未列入</option></select></div>';
     h += '<div class="fgroup"><h4>其他索引（同时满足）</h4>' +
-      [['wos', 'Web of Science'], ['scopus', 'Scopus'], ['rsci', 'RSCI（РИНЦ 核心）'], ['erih', 'ERIH PLUS'], ['doaj', 'DOAJ'], ['cpx', 'EI / Compendex']]
-      .map(function(p){ return '<label class="opt"><input type="checkbox" data-idx="' + p[0] + '"' + (st.idx.has(p[0]) ? ' checked' : '') + '>' + p[1] + '<span class="n">' + DATA.journals.filter(function(j){ return j[p[0]]; }).length + '</span></label>'; }).join('') + '</div>';
+      [['inRinc', 'РИНЦ 收录'], ['wos', 'Web of Science'], ['scopus', 'Scopus'], ['rsci', 'RSCI（РИНЦ 核心）'], ['erih', 'ERIH PLUS'], ['doaj', 'DOAJ'], ['cpx', 'EI / Compendex']]
+      .map(function(p){ return '<label class="opt"' + (p[0] === 'inRinc' ? ' title="同时被 eLIBRARY.RU Каталог журналов 标注为 индексируется в РИНЦ"' : '') + '><input type="checkbox" data-idx="' + p[0] + '"' + (st.idx.has(p[0]) ? ' checked' : '') + '>' + p[1] + '<span class="n">' + DATA.journals.filter(function(j){ return j[p[0]]; }).length + '</span></label>'; }).join('') + '</div>';
   } else {
     h += '<div class="fgroup"><h4>检索</h4><input type="search" id="rinc-q" placeholder="刊名 / ISSN / 出版社 / 关键词" value="' + esc(st.q) + '"></div>';
     var ropts = '<option value="">全部分类（' + DATA.rinc.length + ' 刊）</option>';
@@ -806,6 +807,7 @@ function sideHTML(kind){
       h += '<div class="fgroup codes"><h4>专业代码（已匹配 ВАК 的期刊）</h4><details><summary style="cursor:pointer;font-size:12.5px;color:var(--accent2);padding:2px 0">展开 ' + rcCount + ' 个专业代码（建议先选学科分类或门类）</summary>' + codesHTML(st, RINC_CODE_COUNTS) + '</details></div>';
     }
     h += '<div class="fgroup"><h4>其他索引（同时满足）</h4>' +
+      '<label class="opt" title="仅显示未被 ВАК 名册匹配的纯 РИНЦ 期刊（eLibrary 目录收录、不同时属于 ВАК）"><input type="checkbox" data-idx="rincOnly"' + (st.idx.has('rincOnly') ? ' checked' : '') + '>РИНЦ（非 ВАК）<span class="n">' + DATA.rinc.filter(function(j){ return !j.inVak; }).length + '</span></label>' +
       [['wos', 'Web of Science'], ['scopus', 'Scopus'], ['rsci', 'RSCI（РИНЦ 核心）'], ['erih', 'ERIH PLUS'], ['doaj', 'DOAJ'], ['cpx', 'EI / Compendex']]
       .map(function(p){ return '<label class="opt"><input type="checkbox" data-idx="' + p[0] + '"' + (st.idx.has(p[0]) ? ' checked' : '') + '>' + p[1] + '<span class="n">' + DATA.rinc.filter(function(j){ return j[p[0]]; }).length + '</span></label>'; }).join('') + '</div>';
     var n25 = DATA.rinc.filter(function(j){ return j.new2025; }).length;
@@ -890,7 +892,10 @@ function filterRinc(){
     if(st.rubric && (j.rubrics || []).indexOf(st.rubric) === -1) return false;
     if(st.idx.size){
       var ok = true;
-      st.idx.forEach(function(k){ if(!j[k]) ok = false; });
+      st.idx.forEach(function(k){
+        if(k === 'rincOnly'){ if(j.inVak) ok = false; }
+        else if(!j[k]) ok = false;
+      });
       if(!ok) return false;
     }
     if(st.only2025 && !j.new2025) return false;
@@ -924,8 +929,10 @@ function catBadge(c){
 }
 function badgeRow(j){
   var out = [];
-  if(j.listStatus === 'rinc' && !j.inVak){
-    out.push('<span class="b b-rsci" title="eLIBRARY.RU Каталог журналов：индексируется в РИНЦ">РИНЦ 收录</span>');
+  var inRincCatalog = j.listStatus === 'rinc' || j.inRinc;
+  if(inRincCatalog) out.push('<span class="b b-rsci" title="eLIBRARY.RU Каталог журналов：индексируется в РИНЦ">РИНЦ 收录</span>');
+  if(j.listStatus === 'rinc'){
+    if(j.inVak) out.push(catBadge(j.cat));
   } else {
     out.push(catBadge(j.cat));
     if(j.listStatus === 'auto') out.push('<span class="b b-auto" title="不在 2026-11-02 名册正文；按 WoS/Scopus 自动认定规则进入 ВАК Перечень">名册外 · 自动认定</span>');
@@ -1074,7 +1081,7 @@ function cardHTML(j, i){
 function tableHTML(list, kind){
   var rows = list.map(function(j, i){
     var s = j._sc, lv = diffLevel(s.score), m = marks[j.id];
-    var idx = [j.wos && 'WoS', j.scopus && 'Scopus', j.rsci && 'RSCI', j.cpx && 'EI', j.erih && 'ERIH', j.doaj && 'DOAJ'].filter(Boolean).join(', ');
+    var idx = [j.inRinc && 'РИНЦ', j.wos && 'WoS', j.scopus && 'Scopus', j.rsci && 'RSCI', j.cpx && 'EI', j.erih && 'ERIH', j.doaj && 'DOAJ'].filter(Boolean).join(', ');
     var stTxt = (m && m.status === 'pub' ? '已发表' : m && m.status === 'col' ? '合作过' : m && m.status === 'target' ? '想投' : '');
     var diffCell = '<td class="num"><span class="b d' + lv + '">' + Math.round(s.score) + ' ' + DIFF_LABEL[lv] + '</span></td>';
     if(kind === 'rinc'){
@@ -1119,7 +1126,7 @@ function chipsHTML(kind){
   st.codes.forEach(function(c){ out.push(['code:' + c, c + ' ' + codeLabel(c)]); });
   if(st.cats) st.cats.forEach(function(c){ out.push(['cat:' + c, 'ВАК ' + c]); });
   if(st.wl) out.push(['wl', '白名单 ' + (st.wl === 'none' ? '未列入' : st.wl + ' 级')]);
-  if(st.idx) st.idx.forEach(function(k){ out.push(['idx:' + k, k.toUpperCase()]); });
+  if(st.idx) st.idx.forEach(function(k){ out.push(['idx:' + k, (IDX_CHIP_NAME[k] || k.toUpperCase())]); });
   if(st.rubric) out.push(['rubric', '学科分类：' + rubZh(st.rubric)]);
   if(st.only2025) out.push(['only2025', '仅 2025 新收录组']);
   if(st.fee) out.push(['fee', '费用：' + (st.fee === 'free' ? '免费' : st.fee === 'paid' ? '收费' : '未核实')]);
@@ -1211,7 +1218,7 @@ function openDetail(id, kind){
     ['ERIH PLUS', j.erih ? '是' : '否', j.erih],
     ['DOAJ', j.doaj ? '是' : '否', j.doaj],
     ['EI / Compendex', j.cpx ? '是' : '否', j.cpx],
-    ['РИНЦ（eLIBRARY.RU）', j.elibId ? '是（eLibrary 目录·индексируется в РИНЦ' + (j.new2025 ? '；2025 年新收录组' : '') + '）' : (j.rsci ? '核心库（RSCI）' : '未单独核实'), j.elibId ? true : null]
+    ['РИНЦ（eLIBRARY.RU）', j.elibId ? '是（eLibrary 目录·индексируется в РИНЦ' + (j.new2025 ? '；2025 年新收录组' : '') + '）' : (j.inRinc ? '是（eLibrary 目录·индексируется в РИНЦ）' : (j.rsci ? '核心库（RSCI）' : '未单独核实')), (j.elibId || j.inRinc) ? true : null]
   ].map(function(r){
     return '<tr><td>' + esc(r[0]) + '</td><td class="' + (r[2] === true ? 'yes' : r[2] === false ? 'no' : '') + '">' + esc(r[1]) + '</td></tr>';
   }).join('');
@@ -1461,6 +1468,8 @@ function renderDocNumbers(){
   var site = J.filter(function(j){ return j.site; }).length;
   var vals = {
     n:fmtN(J.length),
+    vakrinc:fmtN(J.filter(function(j){ return j.inRinc; }).length),
+    rincnonvak:fmtN(DATA.rinc.filter(function(j){ return !j.inVak; }).length),
     verified:fmtN(J.filter(function(j){ return j.verified; }).length),
     rcsi:fmtN((DATA.meta && DATA.meta.rcsiMatched) || '—'),
     doaj:fmtN((DATA.meta && DATA.meta.doajMatched) || '—'),
