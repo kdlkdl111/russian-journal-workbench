@@ -383,7 +383,7 @@ img{max-width:100%;height:auto}
     <table class="idx-table">
       <tr><th>数据</th><th>来源</th><th>日期 / 规模</th><th>用途</th></tr>
       <tr><td>ВАК 名单（Перечень）与 К1/К2/К3 分级、专业代码（全学科）</td><td>ВАК 名单 xlsx（按 02.11.2026 版解析，公开镜像 alexeilutay/scilists）</td><td>2026-11-02；<b data-doc="n">3,243</b> 刊</td><td>ВАК 期刊全集、类别、学科门类与专业筛选</td></tr>
-      <tr><td>Белый список / ЕГПНИ 级别、WoS、Scopus、RSCI、ERIH PLUS、DOAJ、EI (Compendex)</td><td>РЦНИ 公开 CSV（journalrank.rcsi.science，字段 wos_cc / scopus / rsci / cpx / erih / doaj / level_2023-2026）</td><td>下载于 2026-12-23；31,575 条记录</td><td>除 ВАК 外的索引标注（按 ISSN 匹配 <b data-doc="rcsi">2,575</b> 刊）</td></tr>
+      <tr><td>Белый список / ЕГПНИ 级别、WoS、Scopus、RSCI、ERIH PLUS、DOAJ、EI (Compendex)</td><td>РЦНИ 公开 CSV（journalrank.rcsi.science，字段 wos_cc / scopus / rsci / cpx / erih / doaj / level_2023-2026）</td><td>下载于 2026-12-23；31,575 条记录</td><td>除 ВАК 外的索引标注（ВАК 期刊按 ISSN 匹配 <b data-doc="rcsi">2,575</b> 刊；非 ВАК 的 РИНЦ 记录按刊名 + ISSN 匹配 <b data-doc="rincrcsi">—</b> 条，2026-12-25 补 ISSN 匹配一遍）</td></tr>
       <tr><td>APC / 评审方式</td><td>DOAJ API</td><td>2026-12-23；匹配 <b data-doc="doaj">—</b> 刊</td><td>费用（免费/收费）与评审类型</td></tr>
       <tr><td>期刊官网地址</td><td>期刊官网核实（人工）、OpenAlex、vak.academy 缓存</td><td>2026-12-23；<b data-doc="site">—</b> 刊</td><td>官网 / 投稿须知链接</td></tr>
       <tr><td>РИНЦ 期刊目录（全量）</td><td>eLIBRARY.RU「Каталог журналов」<code>titles.asp</code>，筛选「индексируется в РИНЦ」（<code>risc=0</code>），按刊名升序逐页解析（每页 100 条，共 62 页）</td><td>2026-12-23；<b data-doc="rinc">6,199</b> 刊</td><td>РИНЦ 模块（其中 <b data-doc="rincvak">—</b> 刊同时在 ВАК 名册；<b data-doc="rincnew">—</b> 刊属于 2025 年起新收录组）</td></tr>
@@ -808,7 +808,7 @@ function sideHTML(kind){
       h += '<div class="fgroup codes"><h4>专业代码（已匹配 ВАК 的期刊）</h4><details><summary style="cursor:pointer;font-size:12.5px;color:var(--accent2);padding:2px 0">展开 ' + rcCount + ' 个专业代码（建议先选学科分类或门类）</summary>' + codesHTML(st, RINC_CODE_COUNTS) + '</details></div>';
     }
     h += '<div class="fgroup"><h4>其他索引（同时满足）</h4>' +
-      '<label class="opt" title="仅显示未被 ВАК 名册匹配的纯 РИНЦ 期刊（eLibrary 目录收录、不同时属于 ВАК）"><input type="checkbox" data-idx="rincOnly"' + (st.idx.has('rincOnly') ? ' checked' : '') + '>РИНЦ（非 ВАК）<span class="n">' + DATA.rinc.filter(function(j){ return !j.inVak; }).length + '</span></label>' +
+      '<label class="opt" title="仅显示未被俄罗斯 ВАК 名册匹配的 РИНЦ 期刊（白俄罗斯、哈萨克斯坦等外国 ВАК 名录期刊仍在此，但卡片带「ВАК 白俄罗斯」等徽章并在详情列出官网原文）"><input type="checkbox" data-idx="rincOnly"' + (st.idx.has('rincOnly') ? ' checked' : '') + '>РИНЦ（非 ВАК）<span class="n">' + DATA.rinc.filter(function(j){ return !j.inVak; }).length + '</span></label>' +
       [['wos', 'Web of Science'], ['scopus', 'Scopus'], ['rsci', 'RSCI（РИНЦ 核心）'], ['erih', 'ERIH PLUS'], ['doaj', 'DOAJ'], ['cpx', 'EI / Compendex']]
       .map(function(p){ return '<label class="opt"><input type="checkbox" data-idx="' + p[0] + '"' + (st.idx.has(p[0]) ? ' checked' : '') + '>' + p[1] + '<span class="n">' + DATA.rinc.filter(function(j){ return j[p[0]]; }).length + '</span></label>'; }).join('') + '</div>';
     var n25 = DATA.rinc.filter(function(j){ return j.new2025; }).length;
@@ -1486,6 +1486,8 @@ function renderDocNumbers(){
     sitepct:Math.round(site / J.length * 100) + '%',
     rinc:fmtN(DATA.rinc.length),
     rincvak:fmtN(DATA.rinc.filter(function(j){ return j.inVak; }).length),
+    rincrcsi:fmtN(DATA.rinc.filter(function(j){ return !j.inVak && (j.wlEff != null || j.wos || j.scopus || j.rsci || j.cpx || j.erih || j.doaj); }).length),
+    rincofficial:fmtN(DATA.rinc.filter(function(j){ return j.official; }).length),
     rinciss:fmtN(DATA.rinc.filter(function(j){ return j.issn; }).length),
     rincissfill:fmtN(DATA.rinc.filter(function(j){ return j.issnSrc && j.issnSrc !== 'elibrary'; }).length),
     rincisselib:fmtN(DATA.rinc.filter(function(j){ return j.issnSrc === 'elibrary'; }).length),
