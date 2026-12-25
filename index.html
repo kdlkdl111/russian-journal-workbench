@@ -253,6 +253,7 @@ img{max-width:100%;height:auto}
 .pub-foot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:7px}
 .pub-src{font-size:11.5px;color:#8b95a1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
 .pub-note{font-size:12px;color:var(--muted);margin:0 0 6px}
+.lang-line{margin:6px 0 2px;padding:5px 8px;background:#f6f8fb;border:1px solid #e3eaf3;border-radius:6px;font-size:12px;color:var(--ink2);line-height:1.5}
 
 </style>
 </head>
@@ -386,7 +387,7 @@ img{max-width:100%;height:auto}
       <tr><td>Белый список / ЕГПНИ 级别、WoS、Scopus、RSCI、ERIH PLUS、DOAJ、EI (Compendex)</td><td>РЦНИ 公开 CSV（journalrank.rcsi.science，字段 wos_cc / scopus / rsci / cpx / erih / doaj / level_2023-2026）</td><td>下载于 2026-12-23；31,575 条记录</td><td>除 ВАК 外的索引标注（ВАК 期刊按 ISSN 匹配 <b data-doc="rcsi">2,575</b> 刊；非 ВАК 的 РИНЦ 记录按刊名 + ISSN 匹配 <b data-doc="rincrcsi">—</b> 条，2026-12-25 补 ISSN 匹配一遍）</td></tr>
       <tr><td>APC / 评审方式</td><td>DOAJ API</td><td>2026-12-23；匹配 <b data-doc="doaj">—</b> 刊</td><td>费用（免费/收费）与评审类型</td></tr>
       <tr><td>期刊官网地址</td><td>期刊官网核实（人工）、OpenAlex、vak.academy 缓存</td><td>2026-12-23；<b data-doc="site">—</b> 刊</td><td>官网 / 投稿须知链接</td></tr>
-      <tr><td>РИНЦ 期刊目录（全量）</td><td>eLIBRARY.RU「Каталог журналов」<code>titles.asp</code>，筛选「индексируется в РИНЦ」（<code>risc=0</code>），按刊名升序逐页解析（每页 100 条，共 62 页）</td><td>2026-12-23；<b data-doc="rinc">6,199</b> 刊</td><td>РИНЦ 模块（其中 <b data-doc="rincvak">—</b> 刊同时在 ВАК 名册；<b data-doc="rincnew">—</b> 刊属于 2025 年起新收录组）</td></tr>
+      <tr><td>РИНЦ 期刊目录（全量）</td><td>eLIBRARY.RU「Каталог журналов」<code>titles.asp</code>，筛选「индексируется в РИНЦ」（<code>risc=0</code>），按刊名升序逐页解析（每页 100 条，共 62 页）</td><td>2026-12-23；<b data-doc="rinctotal">6,199</b> 刊</td><td>РИНЦ 模块仅保留纯 РИНЦ <b data-doc="rinc">—</b> 刊（<b data-doc="rincvak">—</b> 条并 ВАК；<b data-doc="rincother">—</b> 条含其他索引不列入；<b data-doc="rincnew">—</b> 刊属于 2025 年起新收录组）</td></tr>
       <tr><td>eLibrary 学科分类（72 类）</td><td>同一目录页按 <code>rubriccode</code> 逐类抓取</td><td>2026-12-23；<b data-doc="rincrub">—</b> 刊带分类</td><td>РИНЦ 模块的「eLibrary 学科分类」筛选与标签</td></tr>
       <tr><td>创办机构、周期、篇幅、作者资格、费用、审稿</td><td><b data-doc="verified">28</b> 本重点期刊官网作者须知（逐页阅读）</td><td>2026-12-23</td><td>卡片与详情中的「已核实」字段</td></tr>
       <tr><td>团队投稿记录（已发表 / 合作过 / 想投 / 备注）</td><td>GitHub Pages 静态版：浏览器本地存储（localStorage），可导出 / 导入 JSON；多人共享见 <a href="https://workbuddy.link/p/vVZcsqi3eZfUjtdwTzJ5Fm" target="_blank" rel="noopener">WorkBuddy 共享版 ↗</a></td><td>本机保存</td><td>本机标记与筛选器联动；实时共享请用 WorkBuddy 版</td></tr>
@@ -400,7 +401,7 @@ img{max-width:100%;height:auto}
       <li><b>Web of Science</b>：取自 РЦНИ 字段 wos_cc（Web of Science Core Collection，含 ESCI）。</li>
       <li><b>Scopus</b>、<b>ERIH PLUS</b>、<b>DOAJ</b>、<b>RSCI（РИНЦ 核心 / Russian Science Citation Index on WoS）</b>：均取自 РЦНИ 同名布尔字段。RSCI 是 РИНЦ 的核心子集，不等同于 РИНЦ 收录。</li>
       <li><b>EI / Compendex</b>：取自 РЦНИ 字段 cpx，全学科库中可见于工程技术类期刊。</li>
-      <li><b>РИНЦ（eLIBRARY.RU）</b>：广义索引。本库 РИНЦ 模块收录 eLIBRARY.RU「Каталог журналов」中标注为 <b>индексируется в РИНЦ</b> 的全部 <b data-doc="rinc">6,199</b> 种期刊（2026-12-23 抓取）；该目录共 163,536 种（含大量国外出版物），本库只取 РИНЦ 收录子集。RSCI（核心集合）另有独立徽章，与 РИНЦ 收录不是一回事。本库已把 РИНЦ 收录单独区分：ВАК 模块「其他索引」新增「РИНЦ 收录」筛选（可筛出同时被 eLibrary РИНЦ 目录收录的 <b data-doc="vakrinc">—</b> 本 ВАК 期刊），РИНЦ 模块「其他索引」新增「РИНЦ（非 ВАК）」筛选（只看未匹配 ВАК 名册的 <b data-doc="rincnonvak">—</b> 本纯 РИНЦ 期刊；判定经 2026-12-24 刊名同形字归一 + ISSN 交叉核验复核）；ВАК 卡片徽章与详情也会标出「РИНЦ 收录」身份，РИНЦ 模块中匹配到 ВАК 的期刊同时显示「РИНЦ 收录」与「ВАК 类别」两个徽章。</li>
+      <li><b>РИНЦ（eLIBRARY.RU）</b>：广义索引。eLIBRARY.RU「Каталог журналов」中标注为 <b>индексируется в РИНЦ</b> 的期刊共 <b data-doc="rinctotal">6,199</b> 种（2026-12-23 抓取）。自 2026-12-25 起严格分开：<b>ВАК 模块</b>收录全部 ВАК 名册期刊（3,244 本，含 К1–К3 与类别未列明），并逐刊标注是否还被 РИНЦ、Scopus、WoS、RSCI、DOAJ、ERIH PLUS、EI、Белый список 收录；<b>РИНЦ 模块</b>只收录「仅在 РИНЦ」的期刊 <b data-doc="rincnonvak">—</b> 本——既不在 ВАК 名册，也不在 Scopus / WoS / RSCI / DOAJ / ERIH PLUS / EI / Белый список 中。eLibrary 的 6,199 条中：<b data-doc="rincvak">—</b> 条匹配 ВАК 名册（已移入 ВАК 模块），<b data-doc="rincother">—</b> 条不在 ВАК 但被其他索引收录（不列入 РИНЦ 模块），其余 <b data-doc="rincnonvak">—</b> 条为纯 РИНЦ。ВАК 卡片与详情仍标出「РИНЦ 收录」身份。</li>
       <li><b>学科门类</b>：按 ВАК 专业代码前两位（如 5.9、1.3）自动归类，门类名取自该组专业名称括号中的科学领域；「专业代码」显示代码与专业名称（17 个语言学/教育学重点代码附中文译名）。</li>
     </ul>
     <p>注：按 ВАК 现行规则，被 Web of Science / Scopus 收录的俄罗斯期刊视为自动进入 Перечень，因此 <b>《Вопросы языкознания》不在 2026-11-02 名册正文中但按规则属于 ВАК 期刊</b>（本库已标注「名册外·自动认定」，类别需向编辑部核实）。</p>
@@ -422,16 +423,17 @@ img{max-width:100%;height:auto}
 
     <h2>5. РИНЦ 模块（eLibrary 期刊目录）与限制</h2>
     <ul>
-      <li><b>数据来源</b>：eLIBRARY.RU「Каталог журналов」<code>https://elibrary.ru/titles.asp</code>，筛选 <b>индексируется в РИНЦ</b>（<code>risc=0</code>），按刊名升序分 62 页解析全部 <b data-doc="rinc">6,199</b> 种期刊：刊名、eLibrary ID、出版机构（eLibrary 著录）、总期数、总文章数、被引次数。另按目录的 <b>72 个学科分类</b>（<code>rubriccode</code>）逐类抓取，为每刊标注 eLibrary 学科分类。</li>
-      <li><b>与 ВАК / РЦНИ 的匹配（2026-12-24 复核）</b>：按归一化刊名（含 ВАК 名册的主标题、其他语言标题与曾用名别名，并折叠大小写、ё/е、标点及西里尔/拉丁同形字母，如 «ХХI» 与 «XXI»）匹配；再以 ISSN 交叉核验（РИНЦ 的 ISSN 与 ВАК 名册 ISSN 相同即认作同一刊，覆盖英文刊名、缩写等同刊异名；Automation and Remote Control、Журнал Министерства народного просвещения、Вестник Ошского государственного университета、Проблемы управления (Минск)、Инновации в образовании (Казахстан)、Энергетика за рубежом 这 6 条经核实为同名不同刊、增刊或上游 ISSN 串号，保留为纯 РИНЦ）。复核补上 240 条属于 ВАК 的 РИНЦ 条目（221 种此前未挂上 ВАК 的期刊 + 19 条同刊在 eLibrary 的重复记录，含 «Преподаватель XXI век» К2）。2026-12-25 再补双语刊名拆分规则（ВАК «Филология и культура. Philology and Culture» ↔ eLibrary «Филология и культура» 这类“俄文名 + 英文译名”合写的情形；仅当尾段为纯拉丁字母、无括注时才拆分，并优先用完整刊名匹配），又识别 1 条（«Филология и культура» К2）。对用户反馈的疑似误分类期刊，另逐一到<strong>期刊官网</strong>核对原始表述，把网址、抓取日期与原文存入 `research/data/official_verify.json`，在详情弹窗「官网核实（期刊官网自述）」中展示；例如 «Вестник Полоцкого государственного университета. Серия A. Гуманитарные науки» 官网写明的是白俄罗斯最高学位评定委员会（Высшая аттестационная комиссия Республики Беларусь）名录，并非俄罗斯联邦 ВАК 名册，页面以「ВАК 白俄罗斯」徽章区分。结果：<b data-doc="rincvak">—</b> 种同时出现在 ВАК 名册（合并显示 ВАК 类别、专业代码、学科门类与全部索引，其中 <b data-doc="vakrinc">—</b> 本 ВАК 期刊可在 ВАК 模块按「РИНЦ 收录」筛选）；<b data-doc="rinciss">—</b> 种取得 ISSN，并据此带出 Белый список 级别与 WoS / Scopus / RSCI / DOAJ 等索引；<b data-doc="rincnew">—</b> 种属于 2025 年起新收录组（eLibrary 参考组 50，标「2025 新收录」）。</li>
+      <li><b>数据来源</b>：eLIBRARY.RU「Каталог журналов」<code>https://elibrary.ru/titles.asp</code>，筛选 <b>индексируется в РИНЦ</b>（<code>risc=0</code>），按刊名升序分 62 页解析全部 <b data-doc="rinctotal">6,199</b> 种期刊：刊名、eLibrary ID、出版机构（eLibrary 著录）、总期数、总文章数、被引次数。另按目录的 <b>72 个学科分类</b>（<code>rubriccode</code>）逐类抓取，为每刊标注 eLibrary 学科分类。2026-12-25 严格拆分后，本模块只展示其中<b>仅在 РИНЦ</b> 的 <b data-doc="rinc">—</b> 种；其余 <b data-doc="rincvak">—</b> 条并入 ВАК 期刊，<b data-doc="rincother">—</b> 条因同时被其他索引收录且不在 ВАК 而不列入本模块（详见上节）。</li>
+      <li><b>与 ВАК / РЦНИ 的匹配（2026-12-24 复核）</b>：按归一化刊名（含 ВАК 名册的主标题、其他语言标题与曾用名别名，并折叠大小写、ё/е、标点及西里尔/拉丁同形字母，如 «ХХI» 与 «XXI»）匹配；再以 ISSN 交叉核验（РИНЦ 的 ISSN 与 ВАК 名册 ISSN 相同即认作同一刊，覆盖英文刊名、缩写等同刊异名；Automation and Remote Control、Журнал Министерства народного просвещения、Вестник Ошского государственного университета、Проблемы управления (Минск)、Инновации в образовании (Казахстан)、Энергетика за рубежом 这 6 条经核实为同名不同刊、增刊或上游 ISSN 串号，保留为纯 РИНЦ）。复核补上 240 条属于 ВАК 的 РИНЦ 条目（221 种此前未挂上 ВАК 的期刊 + 19 条同刊在 eLibrary 的重复记录，含 «Преподаватель XXI век» К2）。2026-12-25 再补双语刊名拆分规则（ВАК «Филология и культура. Philology and Culture» ↔ eLibrary «Филология и культура» 这类“俄文名 + 英文译名”合写的情形；仅当尾段为纯拉丁字母、无括注时才拆分，并优先用完整刊名匹配），又识别 1 条（«Филология и культура» К2）。对用户反馈的疑似误分类期刊，另逐一到<strong>期刊官网</strong>核对原始表述，把网址、抓取日期与原文存入 `research/data/official_verify.json`，在详情弹窗「官网核实（期刊官网自述）」中展示；例如 «Вестник Полоцкого государственного университета. Серия A. Гуманитарные науки» 官网写明的是白俄罗斯最高学位评定委员会（Высшая аттестационная комиссия Республики Беларусь）名录，并非俄罗斯联邦 ВАК 名册，页面以「ВАК 白俄罗斯」徽章区分。结果：<b data-doc="rincvak">—</b> 条匹配 ВАК 名册（已移入 ВАК 模块，显示 ВАК 类别、专业代码、学科门类与全部索引，其中 <b data-doc="vakrinc">—</b> 本 ВАК 期刊可在 ВАК 模块按「РИНЦ 收录」筛选）；非 ВАК 的 <b data-doc="rincother">—</b> 条因同时被 Scopus / WoS / RSCI / DOAJ / ERIH PLUS / EI / Белый список 收录，按「严格分开」原则不列入 РИНЦ 模块；剩余 <b data-doc="rincnonvak">—</b> 条为纯 РИНЦ 期刊（其中 <b data-doc="rincnew">—</b> 种属于 2025 年起新收录组，eLibrary 参考组 50，标「2025 新收录」；<b data-doc="rinciss">—</b> 种有 ISSN）。</li>
       <li><b>ISSN 补全（2026-12-24）</b>：先按刊名（精确 → 近似 → 俄文音译）把缺失 ISSN 的 РИНЦ 记录与 Crossref 全部期刊题录、OpenAlex 俄/独联体来源、DOAJ、РЦНИ Белый список、ВАК 名册、Wikidata 逐条匹配，补 <b data-doc="rincissfill">—</b> 条；再用已登录 eLibrary 会话逐条抓取剩余记录的期刊详情页（<code>title_about_new.asp</code>，含印刷版与电子版 ISSN 字段）核对（累计已核对 <b data-doc="rincisschecked">—</b> 条；尚有 <b data-doc="rincissunchecked">—</b> 条待核对），又补 <b data-doc="rincisselib">—</b> 条，并确认 <b data-doc="rincissnok">—</b> 条在详情页本来就没有 ISSN（多为会议论文集、年鉴等连续出版物）。累计 <b data-doc="rinciss">—</b> 条有 ISSN，仍缺 <b data-doc="rincissmiss">—</b> 条。详情页 ISSN 后会注明补齐来源（如「据 eLibrary 详情页补全」）。</li>
-      <li><b>学科筛选</b>：РИНЦ 模块可按 eLibrary 的 72 个学科分类筛选（如语言学、经济学、医学与卫生保健等，界面显示中文，下拉悬停显示俄文原名），同时保留「已匹配 ВАК 的期刊」的学科门类与专业代码筛选。</li>
+      <li><b>学科筛选</b>：РИНЦ 模块可按 eLibrary 的 72 个学科分类筛选（如语言学、经济学、医学与卫生保健等，界面显示中文，下拉悬停显示俄文原名）；学科门类与专业代码筛选只适用于 ВАК 模块。</li>
+      <li><b>语言字段（2026-12-25 新增）</b>：所有 ВАК 期刊与纯 РИНЦ 期刊卡片、表格、详情弹窗与 CSV 新增「接受文章语言 / 发表语言」。发表语言取自 eLibrary「Каталог журналов」的 <b>Язык публикаций</b> 筛选（<code>language=…</code>），并用 Wikidata P407（语言）与 OpenAlex 论文语言统计、DOAJ 语言字段交叉补充（汉化显示，悬停可看来源）；接受文章语言优先取 DOAJ「Languages in which the journal accepts manuscripts」，无单独来源时按发表语言显示并注明「同发表语言（未单独核实）」；eLibrary、Wikidata、OpenAlex 均无记录的少量期刊按刊名文字推断（俄文刊名→俄语，拉丁文刊名→英语）并注明「按刊名文字推断」。多个语言以顿号分隔。</li>
       <li><b>限制</b>：eLibrary 期刊详情页（ISSN、主题、创办机构、费用、投稿要求）对未登录 IP 限制，只有在登录会话下才可读取；本次仅用该会话抓取了「ISSN 印刷/电子版」两个字段（共 <b data-doc="rincisselib">—</b> 条补到、<b data-doc="rincissnok">—</b> 条确认无 ISSN），未抓取主题、创办机构、费用与投稿要求，这些字段仍显示「未核实」，不伪造数据。卡片与详情保留「eLibrary ↗」直达入口，便于人工核对。</li>
     </ul>
 
     <h2>6. 团队投稿记录与多人共享</h2>
     <ul>
-      <li>本页托管在 GitHub Pages（<a href="https://kdlkdl111.github.io/russian-journal-workbench/">https://kdlkdl111.github.io/russian-journal-workbench/</a>），是纯静态镜像；期刊主数据（<b data-doc="n">3,244</b> 条 ВАК + <b data-doc="rinc">6,199</b> 条 РИНЦ）内嵌在页面数据文件 <code>data.js</code> 中，访问稳定、不依赖第三方 API。</li>
+      <li>本页托管在 GitHub Pages（<a href="https://kdlkdl111.github.io/russian-journal-workbench/">https://kdlkdl111.github.io/russian-journal-workbench/</a>），是纯静态镜像；期刊主数据（<b data-doc="n">3,244</b> 条 ВАК + <b data-doc="rinc">—</b> 条纯 РИНЦ；eLibrary РИНЦ 目录共 <b data-doc="rinctotal">6,199</b> 条）内嵌在页面数据文件 <code>data.js</code> 中，访问稳定、不依赖第三方 API。</li>
       <li>静态版没有云端写入能力：「已发表 / 合作过 / 想投」标记与备注只保存在当前浏览器的 localStorage（同一浏览器内保持不变，换设备或清缓存会丢失，可导出 / 导入 JSON 备份）；团队成员实时共享同一份记录与备注，请使用 <a href="https://workbuddy.link/p/vVZcsqi3eZfUjtdwTzJ5Fm" target="_blank" rel="noopener">WorkBuddy 共享版 ↗</a>（同一份期刊数据，记录写入云端数据表 <code>投稿记录</code>）。</li>
       <li>「已发表」「合作过」「想投」可在卡片、详情弹窗或记录页修改；左侧筛选器可按标记隐藏已发表/合作过的期刊。</li>
     </ul>
@@ -532,6 +534,44 @@ if(!DATA || !DATA.journals){
 }
 var ISSN_SRC_NAME = {elibrary:'eLibrary 详情页', rcsi:'Белый список РЦНИ', vak:'ВАК 名册', crossref:'Crossref', openalex:'OpenAlex', doaj:'DOAJ', wikidata:'Wikidata'};
 var IDX_CHIP_NAME = {inRinc:'РИНЦ 收录', rincOnly:'РИНЦ（非 ВАК）', wos:'WoS', scopus:'Scopus', rsci:'RSCI', erih:'ERIH PLUS', doaj:'DOAJ', cpx:'EI'};
+var LANG_ZH = {
+  RU:'俄语', EN:'英语', nRU:'外语（非俄语）', ML:'多语种', UN:'未注明', UK:'乌克兰语', DE:'德语', ZH:'汉语',
+  FR:'法语', ES:'西班牙语', PL:'波兰语', KK:'哈萨克语', BE:'白俄罗斯语', IT:'意大利语', PT:'葡萄牙语',
+  TR:'土耳其语', UZ:'乌兹别克语', JA:'日语', BG:'保加利亚语', CS:'捷克语', TJ:'塔吉克语', SR:'塞尔维亚语',
+  RO:'罗马尼亚语', AZ:'阿塞拜疆语', KY:'吉尔吉斯语', HY:'亚美尼亚语', AR:'阿拉伯语', KO:'韩语',
+  IB:'印度尼西亚语', FA:'波斯语', SK:'斯洛伐克语', HR:'克罗地亚语', HU:'匈牙利语', LT:'立陶宛语',
+  MN:'蒙古语', SL:'斯洛文尼亚语', TA:'鞑靼语', FI:'芬兰语', GE:'格鲁吉亚语', ET:'爱沙尼亚语',
+  NL:'荷兰语', MD:'摩尔多瓦语', VI:'越南语', EL:'希腊语', LV:'拉脱维亚语', SV:'瑞典语', MK:'马其顿语',
+  BA:'巴什基尔语', CA:'加泰罗尼亚语', CR:'克里米亚鞑靼语', LA:'拉丁语', NO:'挪威语', OS:'奥塞梯语',
+  SH:'雅库特语', DA:'丹麦语', HE:'希伯来语', AF:'南非荷兰语', TK:'土库曼语', CE:'车臣语', HI:'印地语',
+  TH:'泰语', XA:'卡尔梅克语', SQ:'阿尔巴尼亚语', KA:'卡拉卡尔帕克语', CM:'马里语', CV:'楚瓦什语',
+  AV:'阿瓦尔语', KD:'卡巴尔达-切尔克斯语', HB:'塞尔维亚-克罗地亚语', MS:'马来语', AB:'阿布哈兹语',
+  BS:'波斯尼亚语', CB:'卡拉恰伊-巴尔卡尔语', GA:'加告兹语', TY:'图瓦语', UD:'乌德穆尔特语',
+  GL:'加利西亚语', EU:'巴斯克语', BU:'布里亚特语', RE:'卢森尼亚语', KR:'卡累利阿语', KV:'科米语',
+  ID:'拉克语', KM:'库梅克语', IN:'印古什语', IS:'冰岛语', NG:'诺盖语', MO:'莫尔多瓦语', AD:'阿迪格语',
+  EV:'埃文基语', EO:'世界语', SY:'叙利亚语', SP:'塞佩迪语', SA:'梵语', VP:'维普斯语'
+};
+var LANG_SRC = {elibrary:'eLibrary「Язык публикаций」筛选', 'elibrary+wikidata':'eLibrary「Язык публикаций」筛选 + Wikidata', openalex:'OpenAlex 论文语言统计', DOAJ:'DOAJ 接受稿件语言字段', site:'期刊官网', wikidata:'Wikidata', inferred:'按刊名文字推断（缺 eLibrary / Wikidata 记录）', manual:'人工核实'};
+function langZh(c){ return LANG_ZH[c] || c; }
+function langsZh(arr){ return (arr && arr.length) ? arr.map(langZh).join('、') : ''; }
+function langAcc(j){ return j.acceptLangs || j.langs || []; }
+function langPub(j){ return j.langs || []; }
+function langLine(j){
+  var acc = langAcc(j), pub = langPub(j);
+  if(!pub.length && !acc.length) return '语言：未核实';
+  return '接受语言：' + (langsZh(acc) || '未核实') + ' · 发表语言：' + (langsZh(pub) || '未核实');
+}
+function langCell(j){
+  var a = langsZh(langAcc(j)) || '—', p = langsZh(langPub(j)) || '—';
+  return '接受 ' + a + ' / 发表 ' + p;
+}
+function langTip(j){
+  var t = [];
+  if(j.langSrc) t.push('发表语言来源：' + (LANG_SRC[j.langSrc] || j.langSrc));
+  if(j.acceptSrc) t.push('接受语言来源：' + (LANG_SRC[j.acceptSrc] || j.acceptSrc));
+  if(j.langs && j.langs.length && !j.acceptLangs) t.push('接受语言未单独核实，按发表语言显示');
+  return t.join('；');
+}
 
 /* ================= helpers ================= */
 function $(s, el){ return (el || document).querySelector(s); }
@@ -852,10 +892,7 @@ function sideHTML(kind){
       var rcCount = Object.keys(RINC_CODE_COUNTS).length;
       h += '<div class="fgroup codes"><h4>专业代码（已匹配 ВАК 的期刊）</h4><details><summary style="cursor:pointer;font-size:12.5px;color:var(--accent2);padding:2px 0">展开 ' + rcCount + ' 个专业代码（建议先选学科分类或门类）</summary>' + codesHTML(st, RINC_CODE_COUNTS) + '</details></div>';
     }
-    h += '<div class="fgroup"><h4>其他索引（同时满足）</h4>' +
-      '<label class="opt" title="仅显示未被俄罗斯 ВАК 名册匹配的 РИНЦ 期刊（白俄罗斯、哈萨克斯坦等外国 ВАК 名录期刊仍在此，但卡片带「ВАК 白俄罗斯」等徽章并在详情列出官网原文）"><input type="checkbox" data-idx="rincOnly"' + (st.idx.has('rincOnly') ? ' checked' : '') + '>РИНЦ（非 ВАК）<span class="n">' + DATA.rinc.filter(function(j){ return !j.inVak; }).length + '</span></label>' +
-      [['wos', 'Web of Science'], ['scopus', 'Scopus'], ['rsci', 'RSCI（РИНЦ 核心）'], ['erih', 'ERIH PLUS'], ['doaj', 'DOAJ'], ['cpx', 'EI / Compendex']]
-      .map(function(p){ return '<label class="opt"><input type="checkbox" data-idx="' + p[0] + '"' + (st.idx.has(p[0]) ? ' checked' : '') + '>' + p[1] + '<span class="n">' + DATA.rinc.filter(function(j){ return j[p[0]]; }).length + '</span></label>'; }).join('') + '</div>';
+    h += '<div class="fgroup"><h4>收录范围</h4><div style="font-size:12.5px;color:var(--muted);line-height:1.6">本模块只列出<b>仅在 РИНЦ</b> 的期刊：不在 ВАК 名册，也不在 Scopus / WoS / RSCI / DOAJ / ERIH PLUS / EI / Белый список 中。同时在 ВАК 或其他索引中的期刊不在本模块（ВАК 期刊见「ВАК 期刊」页，并标注全部收录索引）。</div></div>';
     var n25 = DATA.rinc.filter(function(j){ return j.new2025; }).length;
     h += '<div class="fgroup"><h4>收录批次</h4><label class="opt"><input type="checkbox" id="rinc-only2025"' + (st.only2025 ? ' checked' : '') + '>仅 2025 年起新收录组<span class="n">' + n25 + '</span></label></div>';
   }
@@ -939,7 +976,7 @@ function filterRinc(){
     if(st.idx.size){
       var ok = true;
       st.idx.forEach(function(k){
-        if(k === 'rincOnly'){ if(j.inVak) ok = false; }
+        if(k === 'rincOnly'){ /* all rows in this module are already pure РИНЦ */ }
         else if(!j[k]) ok = false;
       });
       if(!ok) return false;
@@ -1110,6 +1147,7 @@ function cardHTML(j, i){
       '<div class="diff d' + lv + '" title="难度分 ' + esc(String(s.score)) + ' / 100 · ' + esc(DIFF_DESC[lv]) + ' · ' + esc(confLabel(s.conf)) + '"><div class="num">' + Math.round(s.score) + '</div><div class="lab">' + DIFF_LABEL[lv] + '</div></div>' +
     '</div>' +
     '<div class="badges">' + badgeRow(j) + '</div>' +
+    '<div class="lang-line" title="' + esc(langTip(j)) + '">' + esc(langLine(j)) + '</div>' +
     facts +
     pubMiniHTML(j) +
     (j.note ? '<div class="notes">' + esc(brief(j.note, 120)) + '</div>' : '') +
@@ -1136,6 +1174,7 @@ function tableHTML(list, kind){
       return '<tr data-id="' + esc(j.id) + '">' +
         '<td class="num">' + (i + 1) + '</td>' +
         '<td><div class="t ru" title="' + esc(j.title) + '">' + esc(shortTitle(j.title)) + '</div><div class="s">ISSN ' + esc(j.issn || '—') + (j.publisher ? ' · ' + esc(brief(j.publisher, 44)) : '') + (j.site ? ' · <a href="' + esc(j.site) + '" target="_blank" rel="noopener">官网 ↗</a>' : '') + '</div></td>' +
+        '<td class="s">' + esc(langCell(j)) + '</td>' +
         '<td class="s">' + esc((j.rubrics || []).map(rubZh).join('、') || '—') + '</td>' +
         '<td>' + (j.inVak ? esc(j.cat || '未列明') : '—') + (j.wlEff != null ? ' / 白名单 ' + esc(String(j.wlEff)) : '') + '</td>' +
         '<td class="s">' + esc(idx || '—') + '</td>' +
@@ -1148,6 +1187,7 @@ function tableHTML(list, kind){
     return '<tr data-id="' + esc(j.id) + '">' +
       '<td class="num">' + (i + 1) + '</td>' +
       '<td><div class="t ru" title="' + esc(j.title) + '">' + esc(shortTitle(j.title)) + '</div><div class="s">ISSN ' + esc(j.issn || '—') + (j.site ? ' · <a href="' + esc(j.site) + '" target="_blank" rel="noopener">官网 ↗</a>' : '') + '</div></td>' +
+      '<td class="s">' + esc(langCell(j)) + '</td>' +
       '<td>' + (j.cat ? esc(j.cat) : '—') + '</td>' +
       '<td>' + (j.wlEff != null ? esc(String(j.wlEff)) + ' 级' : '—') + '</td>' +
       '<td class="s">' + esc(idx || '—') + '</td>' +
@@ -1158,8 +1198,8 @@ function tableHTML(list, kind){
     '</tr>';
   }).join('');
   var head = kind === 'rinc'
-    ? '<th>#</th><th>刊名 / ISSN / 出版社</th><th>eLibrary 分类</th><th>ВАК / 白名单</th><th>其他索引</th><th>РИНЦ 发文 / 被引</th><th>费用</th><th>难度</th><th>我的状态</th>'
-    : '<th>#</th><th>刊名 / ISSN</th><th>ВАК</th><th>白名单</th><th>其他索引</th><th>费用</th><th>频次</th><th>难度</th><th>我的状态</th>';
+    ? '<th>#</th><th>刊名 / ISSN / 出版社</th><th>语言（接受 / 发表）</th><th>eLibrary 分类</th><th>ВАК / 白名单</th><th>其他索引</th><th>РИНЦ 发文 / 被引</th><th>费用</th><th>难度</th><th>我的状态</th>'
+    : '<th>#</th><th>刊名 / ISSN</th><th>语言（接受 / 发表）</th><th>ВАК</th><th>白名单</th><th>其他索引</th><th>费用</th><th>频次</th><th>难度</th><th>我的状态</th>';
   return '<table class="tbl"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
 }
 
@@ -1224,7 +1264,7 @@ function renderRinc(){
     var ni = DATA.rinc.filter(function(j){ return j.issn; }).length;
     var nr = DATA.rinc.filter(function(j){ return (j.rubrics || []).length; }).length;
     var n25 = DATA.rinc.filter(function(j){ return j.new2025; }).length;
-    setHTML(note, '本模块收录 eLIBRARY.RU「Каталог журналов」中标注 <b>индексируется в РИНЦ</b> 的全部 <b>' + fmtN(DATA.rinc.length) + '</b> 种期刊（titles.asp，筛选 risc=0，按刊名排序逐页抓取，每页 100 条，共 ' + Math.ceil(DATA.rinc.length / 100) + ' 页；抓取日期 2026-12-23）。其中 <b>' + fmtN(nv) + '</b> 种同时在 ВАК 名册（已合并 ВАК 类别、专业代码与索引），<b>' + fmtN(ni) + '</b> 种已有 ISSN（经 ВАК / РЦНИ 刊名匹配），<b>' + fmtN(nr) + '</b> 种带 eLibrary 学科分类，<b>' + fmtN(n25) + '</b> 种属于 2025 年起新收录组（参考组 50，标「2025 新收录」）。eLibrary 期刊详情页对未登录 IP 限制，费用、投稿细则等字段仍未逐刊核实——未知字段显示「未核实」，不伪造数据。点击卡片上的「eLibrary ↗」可查看该刊页面。');
+    setHTML(note, '本模块只收录<b>仅在 РИНЦ</b> 的期刊：<b>' + fmtN(DATA.rinc.length) + '</b> 种（eLIBRARY.RU「Каталог журналов」全部 <b>' + fmtN((DATA.meta && DATA.meta.nRinc) || 0) + '</b> 种 РИНЦ 期刊中，<b>' + fmtN((DATA.meta && DATA.meta.rincInVak) || 0) + '</b> 条已归入 ВАК 名册并按 ВАК 期刊展示，另有 <b>' + fmtN((DATA.meta && DATA.meta.rincOtherIndex) || 0) + '</b> 条同时被 Scopus / WoS / RSCI / DOAJ / ERIH PLUS / EI / Белый список 等收录且不在 ВАК，故不列入本模块）。其中 <b>' + fmtN(ni) + '</b> 种已有 ISSN，<b>' + fmtN(nr) + '</b> 种带 eLibrary 学科分类，<b>' + fmtN(n25) + '</b> 种属于 2025 年起新收录组（参考组 50，标「2025 新收录」）。卡片与详情新增「接受语言 / 发表语言」按 eLibrary「Язык публикаций」筛选整理，并用 Wikidata、OpenAlex 论文语言、DOAJ 与期刊官网核实补充；未核实显示「未核实」。eLibrary 期刊详情页对未登录 IP 限制，费用、投稿细则等字段仍未逐刊核实——未知字段显示「未核实」，不伪造数据。');
   }
   renderList('rinc');
 }
@@ -1279,6 +1319,8 @@ function openDetail(id, kind){
     '</div>' : '';
   var meta = [
     ['ISSN', j.issn ? esc(j.issn) + (j.issnSrc ? ' <span style="color:var(--muted);font-size:11.5px">· 据 ' + esc(ISSN_SRC_NAME[j.issnSrc] || j.issnSrc) + ' 补全</span>' : (j.elibId ? '' : '')) : (j.elibId ? '未查到 <span style="color:var(--muted);font-size:11.5px">· eLibrary 目录及详情页均未标注 ISSN，公共登记库亦无匹配</span>' : '未查到 <span style="color:var(--muted);font-size:11.5px">· eLibrary 未标注，公共登记库无匹配</span>')],
+    ['接受文章语言', esc(langsZh(langAcc(j)) || '未核实') + (j.acceptLangs ? ' <span style="color:var(--muted);font-size:11.5px">· 来源 ' + esc(LANG_SRC[j.acceptSrc] || j.acceptSrc || 'DOAJ') + '</span>' : (j.langs ? ' <span style="color:var(--muted);font-size:11.5px">· 同发表语言（未单独核实）</span>' : ''))],
+    ['发表语言', esc(langsZh(langPub(j)) || '未核实') + (j.langSrc ? ' <span style="color:var(--muted);font-size:11.5px">· 来源 ' + esc(LANG_SRC[j.langSrc] || j.langSrc) + '</span>' : '')],
     ['创办年份', esc(j.founded || '未核实')],
     ['创办 / 出版机构', esc(j.founder || '未核实')],
     ['出版频次', j.freq ? esc(j.freq) + ' 期/年' : '未核实'],
@@ -1489,12 +1531,12 @@ function download(name, text, type){
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
 }
 function csvList(kind, list){
-  var head = ['rank','title','issn','vak_category','white_list','white_list_year','wos','scopus','rsci','erih','doaj','ei','fee','freq_per_year','founded','founder','group','specs','difficulty','confidence','site','publisher','cites','rubrics','new2025','mark_status','note','elibrary_url'];
+  var head = ['rank','title','issn','accept_languages','publication_languages','vak_category','white_list','white_list_year','wos','scopus','rsci','erih','doaj','ei','fee','freq_per_year','founded','founder','group','specs','difficulty','confidence','site','publisher','cites','rubrics','new2025','mark_status','note','elibrary_url'];
   function c(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
   var lines = [head.join(',')];
   list.forEach(function(j, i){
     var m = marks[j.id] || {};
-    lines.push([i + 1, j.title, j.issn || '', j.cat || '', j.wlEff || '', j.wlYear || '', j.wos ? 'yes' : '', j.scopus ? 'yes' : '', j.rsci ? 'yes' : '', j.erih ? 'yes' : '', j.doaj ? 'yes' : '', j.cpx ? 'yes' : '', j.fee || '', j.freq || '', j.founded || '', j.founder || '', (j.groups || []).join(' '), (j.specs || []).join(' '), j._sc.score, j._sc.conf, j.site || '', j.publisher || '', j.cites || 0, (j.rubrics || []).map(rubZh).join(' '), j.new2025 ? 'yes' : '', m.status || '', m.note || '', j.elibUrl || ''].map(c).join(','));
+    lines.push([i + 1, j.title, j.issn || '', langsZh(langAcc(j)), langsZh(langPub(j)), j.cat || '', j.wlEff || '', j.wlYear || '', j.wos ? 'yes' : '', j.scopus ? 'yes' : '', j.rsci ? 'yes' : '', j.erih ? 'yes' : '', j.doaj ? 'yes' : '', j.cpx ? 'yes' : '', j.fee || '', j.freq || '', j.founded || '', j.founder || '', (j.groups || []).join(' '), (j.specs || []).join(' '), j._sc.score, j._sc.conf, j.site || '', j.publisher || '', j.cites || 0, (j.rubrics || []).map(rubZh).join(' '), j.new2025 ? 'yes' : '', m.status || '', m.note || '', j.elibUrl || ''].map(c).join(','));
   });
   download(kind === 'vak' ? 'vak_journals_filtered.csv' : 'rinc_journals_filtered.csv', lines.join('\n'));
 }
@@ -1523,15 +1565,17 @@ function renderDocNumbers(){
   var vals = {
     n:fmtN(J.length),
     vakrinc:fmtN(J.filter(function(j){ return j.inRinc; }).length),
-    rincnonvak:fmtN(DATA.rinc.filter(function(j){ return !j.inVak; }).length),
+    rincnonvak:fmtN(DATA.rinc.length),
+    rinctotal:fmtN((DATA.meta && DATA.meta.nRinc) || DATA.rinc.length),
+    rincother:fmtN((DATA.meta && DATA.meta.rincOtherIndex) || 0),
     verified:fmtN(J.filter(function(j){ return j.verified; }).length),
     rcsi:fmtN((DATA.meta && DATA.meta.rcsiMatched) || '—'),
     doaj:fmtN((DATA.meta && DATA.meta.doajMatched) || '—'),
     site:fmtN(site),
     sitepct:Math.round(site / J.length * 100) + '%',
     rinc:fmtN(DATA.rinc.length),
-    rincvak:fmtN(DATA.rinc.filter(function(j){ return j.inVak; }).length),
-    rincrcsi:fmtN(DATA.rinc.filter(function(j){ return !j.inVak && (j.wlEff != null || j.wos || j.scopus || j.rsci || j.cpx || j.erih || j.doaj); }).length),
+    rincvak:fmtN((DATA.meta && DATA.meta.rincInVak) || 0),
+    rincrcsi:fmtN((DATA.meta && DATA.meta.rincOtherIndex) || 0),
     rincofficial:fmtN(DATA.rinc.filter(function(j){ return j.official; }).length),
     rinciss:fmtN(DATA.rinc.filter(function(j){ return j.issn; }).length),
     rincissfill:fmtN(DATA.rinc.filter(function(j){ return j.issnSrc && j.issnSrc !== 'elibrary'; }).length),
@@ -1558,7 +1602,7 @@ function renderDocNumbers(){
     [J.filter(function(j){ return j.freq; }).length, '周期已明确'],
     [J.filter(function(j){ return j.wlEff != null; }).length, '有 Белый список 级别'],
     [J.filter(function(j){ return j.wos || j.scopus; }).length, 'WoS 或 Scopus 收录'],
-    [DATA.rinc.length, 'РИНЦ 目录收录期刊（eLibrary，全量）'],
+    [DATA.rinc.length, '仅在 РИНЦ 的期刊（РИНЦ 模块）'],
     [DATA.rinc.filter(function(j){ return j.new2025; }).length, '其中 2025 年起新收录组'],
     [DATA.rinc.filter(function(j){ return (j.rubrics || []).length; }).length, 'РИНЦ 期刊带 eLibrary 学科分类'],
     [PUBS.length, '团队发表（ГОСТ 著录）']
