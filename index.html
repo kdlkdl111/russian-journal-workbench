@@ -483,9 +483,21 @@ img{max-width:100%;height:auto}
 var DATA = window.__DATA__;
 /* build_app.py strips default values (null / false / '' / [] and derived elibUrl, listStatus);
    restore them so the rest of the code keeps the same object shape as data/journals.json. */
+function unpackCol(c){
+  if(!c || !c.cols) return c;
+  var ks = c.cols, rows = c.rows, out = new Array(rows.length);
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i], o = {};
+    for(var j = 0; j < r.length; j += 2) o[ks[r[j]]] = r[j + 1];
+    out[i] = o;
+  }
+  return out;
+}
 function hydrateData(d){
   if(!d || d.__hydrated) return d;
   d.__hydrated = true;
+  d.journals = unpackCol(d.journals);
+  d.rinc = unpackCol(d.rinc);
   (d.journals || []).forEach(function(j){
     if(!j.listStatus) j.listStatus = 'listed';
   });
