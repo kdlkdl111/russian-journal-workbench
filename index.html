@@ -481,6 +481,27 @@ img{max-width:100%;height:auto}
 "use strict";
 
 var DATA = window.__DATA__;
+/* build_app.py strips default values (null / false / '' / [] and derived elibUrl, listStatus);
+   restore them so the rest of the code keeps the same object shape as data/journals.json. */
+function hydrateData(d){
+  if(!d || d.__hydrated) return d;
+  d.__hydrated = true;
+  (d.journals || []).forEach(function(j){
+    if(!j.listStatus) j.listStatus = 'listed';
+  });
+  (d.rinc || []).forEach(function(r){
+    if(!r.listStatus) r.listStatus = 'rinc';
+    if(!r.elibUrl) r.elibUrl = 'https://elibrary.ru/title_about_new.asp?id=' + r.elibId;
+    if(!r.specs) r.specs = [];
+    if(!r.groups) r.groups = [];
+    if(!r.issns) r.issns = [];
+    if(!r.rubrics) r.rubrics = [];
+    if(!r.publisher) r.publisher = '';
+    if(r.cites == null) r.cites = 0;
+  });
+  return d;
+}
+DATA = hydrateData(DATA);
 if(!DATA || !DATA.journals){
   document.body.insertAdjacentHTML('afterbegin', '<div class="empty"><b>数据文件未加载</b>请确认 data.js 与本页位于同一目录。</div>');
   return;
