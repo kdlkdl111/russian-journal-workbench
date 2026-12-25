@@ -16,7 +16,7 @@
 
 本仓库是 **GitHub Pages 纯静态镜像**：
 
-- 站点数据内嵌于 `data.js`（构建时生成），不依赖任何后端或第三方 API。
+- 站点数据内嵌于 `data.js`（构建时生成的 gzip+base64 载荷，约 0.92 MB，由页面内联的 pako 解码），不依赖任何后端或第三方 API。
 - 投稿标记与备注保存在**当前浏览器的 localStorage**，不会同步给团队成员，跨设备不通用；可使用页面内的「导出 JSON 备份 / 导入 JSON 备份」手动迁移。
 - 需要**多人实时共享**同一份投稿记录时，请使用 WorkBuddy 共享版：<https://workbuddy.link/p/vVZcsqi3eZfUjtdwTzJ5Fm>（同一份期刊数据，记录写入云端共享数据表）。
 
